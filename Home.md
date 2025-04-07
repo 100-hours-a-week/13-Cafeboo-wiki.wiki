@@ -54,10 +54,10 @@
 
 ## 🧾  주요 기능
 
-- ☕ **카페인 기록**: 오늘 마신 커피와 기분을 남겨요  
-- 📊 **루틴 분석**: 나만의 패턴을 데이터로 확인해요  
-- 💬 **커피챗 매칭**: 비슷한 루틴의 사람들과 가벼운 소통  
-- 🔁 **개인화 피드백**: 나에게 맞는 루틴을 추천받아요  
+- ☕ **카페인 기록**: 오늘 마신 커피 기록을 남겨요  
+- 📊 **카페인 루틴 분석**: 나만의 카페인 적정량을 분석하고 패턴을 데이터로 확인해요  
+- 💬 **커피챗 매칭**: 커피루틴이 맞는 사람들과 커피팟 & 가벼운 소통  
+- 🔁 **개인화 피드백**: 나에게 맞는 커피 루틴을 추천받아요  
 
 ---
 
@@ -72,7 +72,7 @@
 | Naheun.lee  | 풀스택     | UI 컴포넌트 개발, 인터랙션 로직 구현 |
 | Eden.lee    | 풀스택     | Spring Boot 기반 API 서버 개발, DB 모델링 |
 | Jun.nam     | 풀스택     | Spring Boot 기반 API 서버 개발, DB 모델링 |
-| Piter.shim  | 인공지능   | 알고리즘 개발, 학습 데이터 구축 |
+| Piter.shim  | 인공지능   | AI모델 개발, 학습 데이터 구축 |
 | Noah.yang   | 인공지능   | 알고리즘 개발, 학습 데이터 구축 |
 ---
 
@@ -80,18 +80,12 @@
 
 | 분야      | 기술 |
 |-----------|------|
-| **Frontend** | React, Jsx, Tailwind |
-| **Backend**  | Spring Boot, Spring Security, JPA, QueryDSL, SpringDataJPA |
-| **AI/ML**    | Python, Pandas, scikit-learn, XGBoost |
-| **DevOps**   | Docker, GitHub Actions, Nginx, AWS (EC2, RDS, S3) |
+| **Frontend** | HTML, CSS, JavaScript, React |
+| **Backend**  | Node.js, Express, REST API, JWT |
+| **AI/ML**    | Python, NumPy, scikit-learn, TensorFlow |
+| **DevOps**   | AWS, Kubernate, Docker, GitHub Actions |
 | **Database** | MySQL |
-| **기타**     | Figma(디자인), Notion(협업), Google Sheets(API 문서) |
-
-> 각 기술은 다음 목적에 따라 선정되었습니다:  
-> - **React**: 빠른 컴포넌트화, 유지보수 용이  
-> - **Spring Boot**: 안정성, 보안, 확장성  
-> - **AI 도구**: 빠르고 해석 가능한 모델 구성  
-> - **AWS & Docker**: 안정적이고 유연한 배포 환경
+| **기타**     | Figma(디자인), Github(협업) |
 
 ---
 
