@@ -10,3 +10,7 @@
 * 아키텍처 구조
 * API 명세서
 
+## 프로젝트 소개
+*이름 : CafeBoo (Caffeine + Booth)
+
+
