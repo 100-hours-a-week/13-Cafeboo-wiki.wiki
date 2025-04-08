@@ -8,7 +8,7 @@
 | [기획 - 린캔버스, 페르소나, 자료조사, BM]                   | 2025년 03월 31일 → 2025년 04월 4일 | [noah, jun, eden, jeff, dora, naheun, peter] | 
 | [기획 - 흐름도, 화면설계, 기능정의, wiki]                   | 2025년 04월 7일 → 2003년 04월 10일 | [noah, jun, eden, jeff, dora, naheun, peter]|
 | [설계 - 화면설계 상세, 로드맵별 ]                   | 2025년 04월 14일 → 2025년 04월 20일 | [noah, jun, eden, jeff, dora, naheun, peter] |
-| [설계 - 화면설계 상세, 마일스톤별 ]                   | 2025년 04월 21일 → 2099년 04월 27일 | [noah, jun, eden, jeff, dora, naheun, peter] |
+| [설계 - 화면설계 상세, 마일스톤별 ]                   | 2025년 04월 21일 → 2025년 04월 27일 | [noah, jun, eden, jeff, dora, naheun, peter] |
 
 
 ### Sprint 1-2 MVP FE / BE / AI
