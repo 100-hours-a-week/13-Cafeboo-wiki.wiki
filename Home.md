@@ -81,7 +81,7 @@
 | 분야      | 기술 |
 |-----------|------|
 | **Frontend** | HTML, CSS, JavaScript, React |
-| **Backend**  | Node.js, Express, REST API, JWT |
+| **Backend**  | Spring Boot, REST API, JWT |
 | **AI/ML**    | Python, NumPy, scikit-learn, TensorFlow |
 | **DevOps**   | AWS, Kubernate, Docker, GitHub Actions |
 | **Database** | MySQL |
