@@ -122,7 +122,7 @@
 | 2        | 2        | Cloud Monitoring 및 Cloud Logging 모니터링 설정                            | 4             | dora   |
 | 3        | 1        | Kafka 브로커 EC2 배포 및 클러스터 네트워크 테스트             | 5             | dora   |
 | 3        | 2        | Prometheus 설치 및 노드 메트릭 수집                           | 3             | dora   |
-| 4        | 1        | Grafana 연동 및 대시보드 구성                                | 3             | dora   |
+| 4        | 1        | prod 인프라 및 워크스페이스 관리                                | 3             | dora   |
 | 4        | 2        | CodeDeploy 설정 및 EC2 배포 스크립트 작성                     | 4             | dora   |
 | 5        | 1        | GitHub Actions → EC2 배포 연동 및 버전 관리                   | 4             | dora   |
 | 5        | 2        | Slack 알림용 SNS + Lambda 구성                               | 3             | dora   |
@@ -140,7 +140,7 @@
 | 2        | 2        |                            | 4             | jeff   |
 | 3        | 1        | S3 + DynamoDB 기반 상태 저장 구성                          | 4             | jeff   |
 | 3        | 2        | EC2 + ALB + ASG 인프라 통합 배포 구성                             | 5             | jeff   |
-| 4        | 1        | 환경별(dev/prod) 인프라 분리 및 워크스페이스 관리                  | 3             | jeff   |
+| 4        | 1        | dev 인프라 및 워크스페이스 관리                  | 3             | jeff   |
 | 4        | 2        | GitHub Actions 기반 배포 파이프라인 작성                          | 4             | jeff   |
 | 5        | 1        | Slack 알림용 Lambda 연동 및 로그 설정                             | 3             | jeff   |
 | 5        | 2        | CloudWatch 로그 그룹 및 지표 필터링 설정                          | 3             | jeff   |
