@@ -8,6 +8,25 @@
 📌 POST /api/v1/caffeine/predict
 요청 (Request)
 
-###json
+요청
+
+**json
+
+
 POST /api/v1/caffeine/predict
+
 Content-Type: application/json
+
+  
+{
+  "user_id": "user_1234",
+  "username": "산미 매니아 노아님",
+  "caffeine_intake_mg": 247,
+  "recommended_max_mg": 400,
+  "weight_kg": 60,
+  "last_sleep_hours": 5,
+  "current_time": "2025-04-13T21:00:00+09:00"
+}
+
+
+
