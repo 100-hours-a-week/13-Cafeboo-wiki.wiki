@@ -112,38 +112,46 @@
 
 **플래닝 포인트: 40**
 
-## 클라우드 - dora
+## 클라우드 - dora,jeff
 
-| 스프린트 | 우선순위 | 업무명                                                   | 플래닝포인트 | 담당자 |
-|----------|----------|------------------------------------------------------------|---------------|--------|
-| 1        | 1        | GCP 계정 생성                               | 2             | dora   |
-| 1        | 2        | VPC, Subnet, SG 등 기본 네트워크 구성                        | 3             | dora   |
-| 2        | 1        | 인스턴스 생성                    | 4             | dora   |
-| 2        | 2        | Cloud Monitoring 및 Cloud Logging 모니터링 설정                            | 4             | dora   |
-| 3        | 1        | Kafka 브로커 EC2 배포 및 클러스터 네트워크 테스트             | 5             | dora   |
-| 3        | 2        | Prometheus 설치 및 노드 메트릭 수집                           | 3             | dora   |
-| 4        | 1        | prod 인프라 및 워크스페이스 관리                                | 3             | dora   |
-| 4        | 2        | EC2 배포 스크립트 작성                     | 4             | dora   |
-| 5        | 1        | GitHub Actions → EC2 배포 연동 및 버전 관리                   | 4             | dora   |
-| 5        | 2        | Slack 알림용 구성                               | 3             | dora   |
-| 6        | 1        | 전체 인프라 배포 리허설 및 장애 대응 플랜 테스트              | 5             | dora   |
+| 스프린트 | 우선순위 | 업무명                                              | 플래닝 포인트 | 담당자        |
+|----------|----------|-----------------------------------------------------|----------------|----------------|
+| 1        | 1        | 단일 인스턴스 배포 환경 설계                         | 3              | dora, jeff     |
+| 1        | 2        | Cloud Monitoring 및 Cloud Logging 모니터링 설계      | 2              | jeff           |
+| 1        | 2        | git branch 전략 수립                                | 1              | dora           |
+| 1        | 2        | CI 파이프라인 구축 설계                             | 2              | dora, jeff     |
+| 1        | 2        | CD 파이프라인 구축 설계                             | 2              | dora, jeff     |
+| 2        | 1        | Docker 컨테이너 환경 설정                           | 3              | dora           |
+| 2        | 1        | GitHub Actions 기반 CI/CD 구축                      | 4              | jeff           |
+| 2        | 2        | Slack 연동 배포 모니터링 시스템 구축                 | 2              | dora           |
+| 3        | 1        | 3-Tier 아키텍처 설계                                | 4              | dora, jeff     |
+| 3        | 1        | 네트워크 및 보안구성                                | 3              | jeff           |
+| 3        | 2        | 리버스 프록시 및 로드밸런서 구성                     | 2              | dora           |
+| 3        | 2        | 서버 간 통신 테스트 및 에러 대응                     | 2              | dora           |
+| 4        | 1        | 보안 그룹, IAM Role, 정책 모듈화                     | 3              | dora           |
+| 4        | 2        | VPC, 서브넷, 라우팅, IGW/NATGW 등 네트워크 IaC 구현 | 4              | jeff           |
+| 4        | 2        | EC2, RDS, S3 등 기본 리소스 IaC 작성                 | 3              | dora           |
+| 4        | 2        | Git 연동 및 CI 초기 구성                            | 2              | jeff           |
+| 5        | 1        | k8s 아키텍처 설계                                   | 3              | dora, jeff     |
+| 5        | 1        | EKS 클러스터, Node Group 생성                       | 3              | jeff           |
+| 5        | 1        | Bastion host 생성                                   | 2              | dora           |
+| 5        | 2        | ArgoCD + Git 연동하여 배포 구조 구축                | 3              | dora           |
+| 5        | 2        | IAM, OIDC Provider, 보안그룹 설정                    | 2              | jeff           |
+| 5        | 2        | ConfigMap, Secret 등 애플리케이션 설정 분리          | 2              | dora           |
+| 6        | 1        | 로그 수집 구조 설계                                 | 2              | dora, jeff     |
+| 6        | 1        | kube-prometheus-stack Helm chart 설치               | 2              | jeff           |
+| 6        | 1        | 기본 노드/파드/리소스 메트릭 수집 설정               | 2              | dora           |
+| 6        | 2        | Grafana 대시보드 템플릿 구성 (CPU, 메모리, 에러율) | 2              | jeff           |
+| 6        | 2        | AlertManager 설정 (Slack 연동 포함)                 | 2              | dora           |
+| 6        | 2        | WebSocket 서버 별도 서비스로 분리                    | 2              | dora           |
+| 6        | 2        | Redis, Kafka 클러스터 구축 및 Helm chart 구성        | 3              | jeff           |
+| 6        | 2        | 채팅 서버용 Helm chart 작성 및 환경별 values 구성   | 3              | dora           |
+| 6        | 3        | Kafka topic, Redis channel naming 설계 표준 정의     | 2              | dora           |
+| 6        | 3        | Kafka/Redis 모니터링 및 알림 구성                   | 2              | jeff           |
+| 6        | 3        | 스토리지/PVC 구성 (Kafka 데이터 디스크 등)           | 2              | jeff           |
+| 7        | 1        | 테스트 대상 서비스의 HPA 설정 및 리소스 리미트 조정 | 2              | dora           |
+| 7        | 2        | 병목 구간 확인 후 인프라 개선                        | 3              | jeff           |
+| 7        | 2        | 최적화 결과 리포트 작성                              | 2              | dora           |
 
-**플래닝 포인트: 40**
 
-## 클라우드 - jeff
-
-| 스프린트 | 우선순위 | 업무명                                                     | 플래닝포인트 | 담당자 |
-|----------|----------|----------------------------------------------------------------|---------------|--------|
-| 1        | 1        | git branch 전략 수립, 적용                     | 3             | jeff   |
-| 1        | 2        | GitHub Actions 기반 배포 파이프라인 작성                | 4             | jeff   |
-| 2        | 1        | Slack 알림용 연동 및 로그 설정                                 | 3             | jeff   |
-| 2        | 2        |                            | 4             | jeff   |
-| 3        | 1        | S3 + DynamoDB 기반 상태 저장 구성                          | 4             | jeff   |
-| 3        | 2        | EC2 + ALB + ASG 인프라 통합 배포 구성                             | 5             | jeff   |
-| 4        | 1        | dev 인프라 및 워크스페이스 관리                  | 3             | jeff   |
-| 4        | 2        | GitHub Actions 기반 배포 파이프라인 작성                          | 4             | jeff   |
-| 5        | 1        |                              | 3             | jeff   |
-| 5        | 2        | CloudWatch 로그 그룹 및 지표 필터링 설정                          | 3             | jeff   |
-| 6        | 1        | 최종 배포 및 발표자료용 인프라 구조 시각화 정리                     | 4             | jeff   |
-
-**플래닝 포인트: 40**
+**플래닝 포인트: 88**
