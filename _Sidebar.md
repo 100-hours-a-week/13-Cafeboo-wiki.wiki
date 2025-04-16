@@ -29,15 +29,11 @@
 
 ## 📖 Wiki
 
-### 1. 🗒️ Frontend Wiki
-- [[Frontend Wiki]]
+### 1. 🗒️ [[Frontend Wiki]]
 
-### 2. ⚙️ Backend Wiki
-- [[Backend Wiki]]
+### 2. ⚙️ [[Backend Wiki]]
 
-### 3. ⛈ Cloud Wiki
-- [[Cloud Wiki]]
+### 3. ⛈ [[Cloud Wiki]]
 - [[Cloud Architecture]]
 
-### 4. 🤖 AI Wiki
-- [[AI Wiki]]
+### 4. 🤖 [[AI Wiki]]
