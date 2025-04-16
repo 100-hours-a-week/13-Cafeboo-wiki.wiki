@@ -75,9 +75,9 @@
 #### 200 OK
 ```json
 {   
-  "user_id": "peter123",
   "message": "success",
   "data": {
+    "user_id": "peter123",
     "max_caffeine_mg": 300
   }
 }
@@ -136,6 +136,7 @@
 {   
   "message": "success",
   "data": {
+    "user_id": "peter123",
     "caffeine-status": "지금 커피를 추가로 마시면 수면에 영향을 줄 수 있어요."
   }
 }
@@ -248,7 +249,6 @@
 #### 200 OK
 ```json
 {
-  "user_id": "peter123",
   "message": "success",
   "data": {
     "user_id": "peter123",
@@ -286,11 +286,13 @@
 #### Cold Start 단계 (Rule 기반 추천)
 ```json
 {
-  "user_id": "peter123",
-  "user_features": {
-    "caffeine_sensitivity": 80,
-    "average_sleep_duration": 5.5,
-    "prefers_decaf": true
+"data": {
+    "user_id": "peter123",
+    "user_features": {
+        "caffeine_sensitivity": 80,
+        "average_sleep_duration": 5.5,
+        "prefers_decaf": true
+     }
   }
 }
 ```
