@@ -35,7 +35,7 @@
 
 2. **HTTPS 구성의 단순성과 직관성**
 
-* GCP는 **DNS 연결 → Load Balancer 설정 → SSL 인증서 자동 발급** 과정을 하나의 콘손 UI 내에서 간결하게 처리할 수 있음
+* GCP는 **DNS 연결 → Load Balancer 설정 → SSL 인증서 자동 발급** 과정을 하나의 콘솔 UI 내에서 간결하게 처리할 수 있음
 
 3. **Cloud Logging 을 통한 Slack 알림 연동**
 
