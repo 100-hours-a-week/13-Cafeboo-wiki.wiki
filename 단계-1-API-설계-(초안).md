@@ -85,8 +85,8 @@
 
 #### 200 OK
 ```json
-{   
-  "message": "success",
+{ "status": "success",  
+  "message": "유저에게 맞는 최대 카페인량이 계산되었습니다.",
   "data": {
     "user_id": "peter123",
     "max_caffeine_mg": 300
@@ -97,11 +97,12 @@
 #### 400 Bad Request
 ```json
 {
-  "message": "invalid_request",
-  "data": {
-    "reason": "Missing required field: caffeine_sensitivity",
-    "missing_fields": ["caffeine_sensitivity"]
-  }
+  "status": "error",
+  "code": "invalid_request",
+  "message": "잘못된 요청입니다.",
+  "detail": "필수 파라미터 'age'가 누락되었습니다.",
+  "data": null
+  
 }
 
 ```
@@ -109,11 +110,11 @@
 #### 500 Internal Server Error
 ```json
 {
-  "message": "internal_server_error",
-  "data": {
-    "reason": "Unexpected error during model inference",
-    "trace_id": "ae23f1bc",  
-    "user_id": "peter123"    
+  "status": "error",
+  "code": "internal_server_error",
+  "message": "서버 내부 오류가 발생했습니다.",
+  "detail": "모델을 로드하는 과정에서 오류가 발생했습니다.",
+  "data": null
 }
 ```
 
@@ -162,11 +163,12 @@
 
 #### 200 OK
 ```json
-{   
-  "message": "success",
+
+{ "status": "success",  
+  "message": "유저를 위한 커피 섭취 가이드가 생성되었습니다.",
   "data": {
     "user_id": "peter123",
-    "caffeine-status": "지금 커피를 추가로 마시면 수면에 영향을 줄 수 있어요."
+    "caffeine_status": "지금 커피를 추가로 마시면 수면에 영향을 줄 수 있어요."
   }
 }
 ```
@@ -174,7 +176,10 @@
 #### 400 Bad Request
 ```json
 {
-  "message": "invalid_request",
+  "status": "error",
+  "code": "invalid_request",
+  "message": "잘못된 요청입니다.",
+  "detail": "필수 파라미터 'caffeine_limit'이 누락되었습니다.",
   "data": null
 }
 ```
@@ -182,7 +187,10 @@
 #### 500 Internal Server Error
 ```json
 {
-  "message": "internal_server_error",
+  "status": "error",
+  "code": "resource_exhausted",
+  "message": "서버 내부 오류가 발생했습니다.",
+  "detail": "컴퓨팅 리소스 부족으로 AI 추론을 완료할 수 없었습니다.",
   "data": null
 }
 ```
@@ -219,8 +227,8 @@
 
 #### 200 OK
 ```json
-{   
-  "message": "success",
+{ "status": "success",  
+  "message": "혐오표현 검열을 완료했습니다.",
   "data": {
     "is_toxic": true,
     "label": "비하",
@@ -232,7 +240,10 @@
 #### 400 Bad Request
 ```json
 {
-  "message": "invalid_request",
+  "status": "error",
+  "code": "invalid_request",
+  "message": "잘못된 요청입니다.",
+  "detail": "필수 파라미터 'text'가 누락되었습니다.",
   "data": null
 }
 ```
@@ -240,7 +251,10 @@
 #### 500 Internal Server Error
 ```json
 {
-  "message": "internal_server_error",
+  "status": "error",
+  "code": "memory_limit_exceeded",
+  "message": "서버 내부 오류가 발생했습니다.",
+  "detail": "대량의 동시 요청으로 인해 서버 메모리가 부족합니다. 잠시 후 다시 시도해 주세요.",
   "data": null
 }
 ```
@@ -298,8 +312,8 @@
 
 #### 200 OK
 ```json
-{
-  "message": "success",
+{ "status": "success",  
+  "message": "리포트 생성을 완료했습니다.",
   "data": {
     "user_id": "peter123",
     "report": "이번 주(4월 1일 ~ 4월 7일), 당신의 카페인 루틴은 안정적이고 균형 잡혀 있었어요..."
@@ -310,7 +324,10 @@
 #### 400 Bad Request
 ```json
 {
-  "message": "invalid_request",
+  "status": "error",
+  "code": "invalid_request",
+  "message": "잘못된 요청입니다.",
+  "detail": "필수 파라미터 'percentage_of_limit'가 누락되었습니다.",
   "data": null
 }
 ```
@@ -318,7 +335,10 @@
 #### 500 Internal Server Error
 ```json
 {
-  "message": "internal_server_error",
+  "status": "error",                     
+  "code": "resource_exhausted",         
+  "message": "서버 내부 오류가 발생했습니다.",   
+  "detail": "컴퓨팅 리소스 부족으로 AI 추론을 완료할 수 없었습니다. 입력된 데이터의 양을 줄이거나 나중에 다시 시도해주세요.",
   "data": null
 }
 ```
@@ -407,15 +427,37 @@
 
 #### 200 OK
 ```json
-{
-  "user_id": "peter123",
-  "recommend_coffee": [
-    "디카페인 아메리카노",
-    "콜드브루 디카페인",
-    "허브 라떼"
-  ]
+{ "status": "success",  
+  "message": "혐오표현 검열을 완료했습니다.",
+  "data": {
+    "user_id": "peter123",
+    "recommend_coffee": [
+      "디카페인 아메리카노",
+      "콜드브루 디카페인",
+      "허브 라떼"
+    ]
+  }
 }
-
+```
+#### 400 Bad Request
+```json
+{
+  "status": "error",
+  "code": "invalid_request",
+  "message": "잘못된 요청입니다.",
+  "detail": "필수 파라미터 'last_intake_hour'가 누락되었습니다.",
+  "data": null
+}
+```
+#### 500 Internal Server Error
+```json
+{
+  "status": "error",
+  "code": "recommendation_failed",
+  "message": "커피 추천에 실패했습니다.",
+  "detail": "AI 추천 서버에서 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
+  "data": null
+}
 ```
 
 ### 비고
