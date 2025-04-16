@@ -12,20 +12,18 @@
 
 ---
 
-### 2. 🚚 [[Service Planning]]
+### 2. 📝 [[Release‐Planning]]
 
-### 3. 📝 [[Release‐Planning]]
-
-### 4. 🍀 [[Product‐Backlog]]
+### 3. 🍀 [[Product‐Backlog]]
 
 ---
 
-### 5. 🏃 [[Sprint‐Planning]]
+### 4. 🏃 [[Sprint‐Planning]]
 
-### 6. 📔 [[Sprint‐Backlog]]
+### 5. 📔 [[Sprint‐Backlog]]
 
 ---
-### 7. 📔 [[Review]]
+### 6. 📔 [[Review]]
 
 ---
 
