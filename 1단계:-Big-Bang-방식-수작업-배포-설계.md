@@ -56,6 +56,27 @@
 
 <img width="471" alt="image" src="https://github.com/user-attachments/assets/97379985-e74d-484b-9401-c1ab98c1524d" />
 
+### 2.3 GCP VM 인스턴스 스펙
+
+| 항목       | 추천 사양                          |
+|------------|-------------------------------------|
+| 머신 타입  | e2-standard-4 (vCPU 4, RAM 16GB)    |
+| 운영체제   | Ubuntu 22.04 LTS                    |
+| 외부 IP    | 고정 IP(Static IP) 할당            |
+| 방화벽     | 80/443 포트 오픈, SSH(22), DB 포트는 내부에서만 허용 |
+
+####  왜 이 구성이 좋은가요?
+
+- `e2-standard-4`는 vCPU 4개, RAM 16GB 구성으로:
+  - Spring Boot + AI 서버 + DB를 동시에 실행해도 충분히 여유 있음
+  - 학습/개발용 또는 MVP 운영까지 가능
+
+- **100GB SSD**:
+  - 모델 파일, 빌드 아티팩트, DB 데이터를 저장할 여유 공간 확보
+
+- **비용**: 월 약 60~80달러 수준
+
+
 ## 3. 배포 절차 설명서
 
 ### 3.1 담당자 역할
@@ -66,6 +87,7 @@
 | 애플리케이션 배포 & 빌드 | dora | jeff | 애플리케이션 빌드 수행 및 배포 파일 전송, 배포 전후 기능 정상 여부를 검증합니다. |
 | 오류 대응 & 모니터링 | jeff, dora | team Cafeboo |  배포 및 실행 중 발생하는 오류를 분석하고, Cloud Logging을 통해 시스템 상태를 지속적으로 모니터링합니다. |
 
+
 ### 3.2 예상 소요 시간 및 다운타임
 | 항목 | 예상 소요 시간 | 다운타임 여부 |
 |------|----------------|----------------|
@@ -74,31 +96,69 @@
 | 서비스 재시작 | 약 3~5초 | ✅ **잠깐의 중단 가능성** |
 | 전체 배포 | 약 5분 내외 | ✅ 최대 수 초 이내 다운 가능성 있음 |
 
-### 3.3 배포 절차 단계별 설명
 
-| 단계 | 설명 | 명령어 / 도구 |
-|------|------|----------------|
-| 1. GitHub 최신 코드 Pull | 로컬에서 최신 코드를 가져옴 | `git pull origin main` |
-| 2. 빌드 수행 (Spring) | `.jar` 생성 | `./gradlew build` |
-| 3. 서버 접속 (SSH) | Compute Engine에 접속 | `gcloud compute ssh [INSTANCE_NAME] --zone [ZONE]` |
-| 4. 기존 서비스 종료 | 백그라운드 실행 중인 프로세스 종료 | `sudo systemctl stop spring-app` or `kill -9 [PID]` |
-| 5. 파일 전송 (JAR) | 로컬 → 서버로 전송 | `scp build/libs/app.jar ubuntu@[EXTERNAL_IP]:~/app.jar` |
-| 6. 실행 및 백그라운드 처리 | Spring Boot 재시작 | `sudo systemctl start spring-app` or `nohup java -jar app.jar &` |
-| 7. 로그 확인 | 오류 여부 확인 | `journalctl -u spring-app` or `tail -f log.txt` |
-| 8. Slack 알림 확인 | 오류 발생 시 자동 알림 수신 | Cloud Logging → Slack |
-| 9. 사용자 테스트 | 웹 접속 후 이상 여부 확인 | 브라우저 or Postman |
 
-### 3.4 배포 체크리스트
+### 3.3 구성 요소 설치 순서 및 역할
 
-- [ ] GitHub 코드 최신화
-- [ ] 로컬 빌드 완료
-- [ ] 서버 접속 성공
-- [ ] 기존 서비스 중지
-- [ ] 새 JAR 전송
-- [ ] 서비스 재시작
-- [ ] 로그 정상 확인
-- [ ] Slack 알림 확인
-- [ ] 최종 기능 테스트 완료
+| 구성 요소   | 설치 위치         | 포트   | 설명                                      |
+|-------------|-------------------|--------|-------------------------------------------|
+| Nginx       | GCP VM            | 80/443 | 리버스 프록시 및 HTTPS 처리               |
+| React 앱    | /var/www/frontend | -      | 정적 파일로 빌드하여 Nginx가 서빙         |
+| 백엔드 서버 | /home/backend     | 8080   | API 서버(Spring Boot 또는 Node.js 등)     |
+| AI 서버     | /home/ai-server   | 5000   | 모델 추론 서버 (FastAPI, Flask 등)        |
+| MySQL       | 로컬 설치         | 3306   | 사용자 정보, 게시글 등 RDB 저장용         |
+| MongoDB(미정)| 로컬 설치        | 27017  | 비정형 데이터 (AI 결과 등) 저장용         |
+
+
+
+
+### 3.4 배포 절차 단계별 설명
+
+#### GitHub 기반 배포 방식 (VM에서 직접 코드 가져오기)
+
+- Termius에서 GCP VM에 SSH 접속
+- 각 디렉토리에서 `git pull` 후 빌드/실행
+
+
+✅ 프론트엔드 (Next.js / React)
+
+| 단계 | 설명 |
+|------|------|
+| 1 | GitHub에서 프론트 코드 `git pull` |
+| 2 | `npm install` → `npm run build` |
+| 3 | 정적 파일을 `/var/www/html/`로 복사 |
+| 4 | Nginx가 80/443 포트로 정적 파일 서비스 |
+| 5 | (선택) `certbot`으로 HTTPS 적용 |
+
+
+✅ Spring Boot 백엔드
+
+| 단계 | 설명 |
+|------|------|
+| 1 | GitHub에서 백엔드 코드 `git pull` |
+| 2 | `./gradlew build` 명령어로 `.jar` 파일 생성 |
+| 3 | `pkill -f 'java -jar'`로 기존 서버 종료 |
+| 4 | `nohup java -jar build/libs/app.jar &` 로 백엔드 서버 실행 |
+| 5 | `curl localhost:8080/health` 또는 로그 확인으로 정상 여부 확인 |
+
+
+### 3.5 배포 체크리스트
+
+단계 | 항목 | 설명 | 담당자
+-- | -- | -- | --
+1 | GitHub 코드 최신화 | 최신 커밋 기준으로 git pull 확인 | jeff
+2 | 서버 접속 성공 | GCP VM에 SSH 접속 (Termius 등) | dora
+3 | 로컬 빌드 완료 | ./gradlew build → .jar 생성 여부 확인 | jeff
+4 | 환경 변수 확인 | .env, application.yml 등 설정 누락 확인 | dora
+5 | 기존 서비스 중지 | pkill -f 'java -jar'로 백엔드 서버 중단 | dora
+6 | 새 JAR 전송 또는 git pull | 빌드한 JAR 전송 또는 VM에서 pull | jeff
+7 | 백엔드 서버 재시작 | nohup java -jar ... & 실행 | dora
+8 | 로그 확인 | tail -f, curl /health로 정상 작동 확인 | jeff
+9 | 포트 충돌 여부 체크 | lsof -i:8080 등으로 포트 사용 확인 | jeff
+10 | Slack 알림 전송 | 배포 시작/완료 메시지 전송 | dora
+11 | 최종 기능 테스트 | 프론트 및 주요 API 정상 작동 확인 | jeff, dora
+
+</div></div>
 
 ## 4. 한계 분석
 
