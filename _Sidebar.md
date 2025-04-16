@@ -1,36 +1,28 @@
 # 🏠 Main Page
 
-## 1. 🏠 Home
-- [[Home]]
+## 1. 🏠 [[Home]]
 
-## 2. 🌙 Vision
-- [[Vision]]
+## 2. 🌙 [[Vision]]
 
 ---
 
 ## 📽️ Project Planning
 
-### 1. 🛣️ Roadmap
-- [[Roadmap]]
+### 1. 🛣️ [[Roadmap]]
 
 ---
 
-### 2. 🚚 Service Planning
-- [[Service Planning]]
+### 2. 🚚 [[Service Planning]]
 
-### 3. 📝 Release Planning
-- [[Release Planning]]
+### 3. 📝 [[Release-Planning]]
 
-### 4. 🍀 Product Backlog
-- [[Product Backlog]]
+### 4. 🍀 [[Product-Backlog]]
 
 ---
 
-### 5. 🏃 Sprint Planning
-- [[Sprint Planning]]
+### 5. 🏃 [[Sprint-Planning]]
 
-### 6. 📔 Sprint Backlog
-- [[Sprint Backlog]]
+### 6. 📔 [[Sprint-Backlog]]
 
 ---
 
@@ -44,6 +36,7 @@
 
 ### 3. ⛈ Cloud Wiki
 - [[Cloud Wiki]]
+- [[Cloud Architecture]]
 
 ### 4. 🤖 AI Wiki
 - [[AI Wiki]]
