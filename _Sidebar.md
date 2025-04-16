@@ -34,6 +34,5 @@
 ### 2. ⚙️ [[Backend Wiki]]
 
 ### 3. ⛈ [[Cloud Wiki]]
-- [[Cloud Architecture]]
 
 ### 4. 🤖 [[AI Wiki]]
