@@ -1,11 +1,10 @@
 
 ## 목차
-- [[유저 하루 최대 카페인 복용량 계산](https://claude.ai/chat/b1596dbd-941f-4b38-89af-b25a38e9c6fa#%EC%9C%A0%EC%A0%80-%ED%95%98%EB%A3%A8-%EC%B5%9C%EB%8C%80-%EC%B9%B4%ED%8E%98%EC%9D%B8-%EB%B3%B5%EC%9A%A9%EB%9F%89-%EA%B3%84%EC%82%B0)](#유저-하루-최대-카페인-복용량-계산)
-- [[실시간 커피 권장](https://claude.ai/chat/b1596dbd-941f-4b38-89af-b25a38e9c6fa#%EC%8B%A4%EC%8B%9C%EA%B0%84-%EC%BB%A4%ED%94%BC-%EA%B6%8C%EC%9E%A5)](#실시간-커피-권장)
-- [[사용자 입력 검열](https://claude.ai/chat/b1596dbd-941f-4b38-89af-b25a38e9c6fa#%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%9E%85%EB%A0%A5-%EA%B2%80%EC%97%B4)](#사용자-입력-검열)
-- [[일주일 카페인 리포트 생성](https://claude.ai/chat/b1596dbd-941f-4b38-89af-b25a38e9c6fa#%EC%9D%BC%EC%A3%BC%EC%9D%BC-%EC%B9%B4%ED%8E%98%EC%9D%B8-%EB%A6%AC%ED%8F%AC%ED%8A%B8-%EC%83%9D%EC%84%B1)](#일주일-카페인-리포트-생성)
-- [[커피 추천](https://claude.ai/chat/b1596dbd-941f-4b38-89af-b25a38e9c6fa#%EC%BB%A4%ED%94%BC-%EC%B6%94%EC%B2%9C)](#커피-추천)
-
+- [[유저 하루 최대 카페인 복용량 계산]
+- [[실시간 커피 권장]
+- [[사용자 입력 검열]
+- [[일주일 카페인 리포트 생성]
+- [[커피 추천]
 ## 유저 하루 최대 카페인 복용량 계산
 
 ### 기본 정보
