@@ -1,35 +1,35 @@
 # 🏠 Main Page
 
-## 1. 🏠 [[Home]]
+## 1. [[Home]]
 
-## 2. 🌙 [[Vision]]
+## 2. [[Vision]]
 
 ---
 
 ## 📽️ Project Planning
 
-### 1. 🛣️ [[Roadmap]]
+### 1. [[Roadmap]]
 
-### 2. 📝 [[Release‐Planning]]
+### 2. [[Release‐Planning]]
 
-### 3. 🍀 [[Product‐Backlog]]
+### 3. [[Product‐Backlog]]
 
 ---
 
-### 4. 🏃 [[Sprint‐Planning]]
+### 4. [[Sprint‐Planning]]
 
-### 5. 📔 [[Sprint‐Backlog]]
+### 5. [[Sprint‐Backlog]]
 
-### 6. 📔 [[Review]]
+### 6. [[Review]]
 
 ---
 
 ## 📖 Wiki
 
-### 1. 🗒️ [[Frontend Wiki]]
+### 1. [[Frontend Wiki]]
 
-### 2. ⚙️ [[Backend Wiki]]
+### 2. [[Backend Wiki]]
 
-### 3. ⛈ [[Cloud Wiki]]
+### 3. [[Cloud Wiki]]
 
-### 4. 🤖 [[AI Wiki]]
+### 4. [[AI Wiki]]
