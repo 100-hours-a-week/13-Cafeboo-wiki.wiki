@@ -286,59 +286,56 @@
 #### Cold Start 단계 (Rule 기반 추천)
 ```json
 {
-  "data": {
-    "user_id": "peter123",
-    "user_features": {
-      "caffeine_sensitivity": 80,
-      "average_sleep_duration": 5.5,
-      "prefers_decaf": true
-    }
+  "user_id": "peter123",
+  "user_features": {
+    "caffeine_sensitivity": 80,
+    "average_sleep_duration": 5.5,
+    "prefers_decaf": true
   }
 }
+
 
 ```
 
 #### LightGBM Ranker 사용 시
 ```json
 {
-  "data": {
-    "user_id": "peter123",
-    "candidate_coffees": [
-      {
-        "coffee_id": "C001",
-        "type": "콜드브루",
-        "caffeine_mg": 150,
-        "flavor_profile": "산미",
-        "is_decaf": false
-      },
-      {
-        "coffee_id": "C002",
-        "type": "라떼",
-        "caffeine_mg": 120,
-        "flavor_profile": "고소함",
-        "is_decaf": false
-      },
-      {
-        "coffee_id": "C003",
-        "type": "디카페인 아메리카노",
-        "caffeine_mg": 5,
-        "flavor_profile": "깔끔함",
-        "is_decaf": true
-      }
-    ],
-    "user_features": {
-      "gender": "M",
-      "age": 27,
-      "weight": 75.1,
-      "is_smoker": 1,
-      "caffeine_sensitivity": 67,
-      "avg_intake_per_day": 2.5,
-      "first_intake_hour": 9,
-      "last_intake_hour": 17,
-      "decaf_ratio": 0.2
+  "user_id": "peter123",
+  "candidate_coffees": [
+    {
+      "coffee_id": "C001",
+      "type": "콜드브루",
+      "caffeine_mg": 150,
+      "flavor_profile": "산미",
+      "is_decaf": false
     },
-    "top_n": 3
-  }
+    {
+      "coffee_id": "C002",
+      "type": "라떼",
+      "caffeine_mg": 120,
+      "flavor_profile": "고소함",
+      "is_decaf": false
+    },
+    {
+      "coffee_id": "C003",
+      "type": "디카페인 아메리카노",
+      "caffeine_mg": 5,
+      "flavor_profile": "깔끔함",
+      "is_decaf": true
+    }
+  ],
+  "user_features": {
+    "gender": "M",
+    "age": 27,
+    "weight": 75.1,
+    "is_smoker": 1,
+    "caffeine_sensitivity": 67,
+    "avg_intake_per_day": 2.5,
+    "first_intake_hour": 9,
+    "last_intake_hour": 17,
+    "decaf_ratio": 0.2
+  },
+  "top_n": 3
 }
 
 ```
@@ -348,14 +345,12 @@
 #### 200 OK
 ```json
 {
-  "data": {
-    "user_id": "peter123",
-    "recommend_coffee": [
-      "디카페인 아메리카노",
-      "콜드브루 디카페인",
-      "허브 라떼"
-    ]
-  }
+  "user_id": "peter123",
+  "recommend_coffee": [
+    "디카페인 아메리카노",
+    "콜드브루 디카페인",
+    "허브 라떼"
+  ]
 }
 
 ```
