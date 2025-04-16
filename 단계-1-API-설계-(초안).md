@@ -98,15 +98,22 @@
 ```json
 {
   "message": "invalid_request",
-  "data": null
+  "data": {
+    "reason": "Missing required field: caffeine_sensitivity",
+    "missing_fields": ["caffeine_sensitivity"]
+  }
 }
+
 ```
 
 #### 500 Internal Server Error
 ```json
 {
   "message": "internal_server_error",
-  "data": null
+  "data": {
+    "reason": "Unexpected error during model inference",
+    "trace_id": "ae23f1bc",  
+    "user_id": "peter123"    
 }
 ```
 
