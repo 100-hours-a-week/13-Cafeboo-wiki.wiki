@@ -20,7 +20,7 @@
 
 ---
 
-### 5. 🏃 [[Sprint-Planning]]
+### 5. 🏃 [[Sprint‐Planning]]
 
 ### 6. 📔 [[Sprint-Backlog]]
 
