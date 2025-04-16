@@ -25,6 +25,9 @@
 ### 6. 📔 [[Sprint‐Backlog]]
 
 ---
+### 7. 📔 [[Review]]
+
+---
 
 ## 📖 Wiki
 
