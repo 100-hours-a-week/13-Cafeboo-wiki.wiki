@@ -241,6 +241,97 @@ task integrationTest(type: Test) {
 
 ### AI
 
+#### Lint & Unit Test
+```yml
+name: AI Lint and Test
+
+## develop 브랜치로의 PR 생성시 CI 실행
+on:
+  pull_request:
+    branches:
+      - develop
+
+defaults:
+  run:
+    working-directory: ./ai  # 디렉토리 이름에 맞게 수정
+
+jobs:
+  ai-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      ## 1. 코드 체크아웃
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      ## 2. Python 설치
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      ## 3. 의존성 설치
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      ## 4. Lint Test
+      - name: Run Lint (flake8)
+        run: flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      ## 5. Unit Test
+      - name: Run Unit Tests (pytest)
+        run: pytest tests/unit
+```
+
+#### Integration Test
+```yml
+name: AI Integration Test
+
+## release 브랜치로의 PR 생성시 CI 실행
+on:
+  pull_request:
+    branches:
+      - release
+
+defaults:
+  run:
+    working-directory: ./ai  # 실제 디렉토리에 맞게 수정
+
+jobs:
+  ai-integration-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      ## 1. 코드 체크아웃
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      ## 2. Python 설치
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      ## 3. 의존성 설치
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      ## 통합 테스트 실행
+      - name: Run Integration Tests (pytest)
+        run: pytest tests/integration
+```
+
+#### 테스트 설정(requirements.txt)
+```txt
+fastapi
+pytest
+flake8
+httpx
+```
 
 
 ### ✅ 필요성 (Why)
