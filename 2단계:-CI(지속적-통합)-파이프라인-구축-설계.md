@@ -8,7 +8,98 @@
 
 ## 설정 및 스크립트 명세
 
-### 프론트
+### 프론트엔드
+
+#### Lint & Unit Test
+```yml
+name: Frontend Lint and Unit Test
+
+## develop 브랜치로의 PR 생성시 CI 실행
+on:
+  pull_request:
+    branches:
+      - develop
+
+defaults:
+  run:
+    working-directory: ./frontend # 폴더명에 맞게 수정
+
+jobs:
+  frontend-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      ## 1. 코드 체크아웃
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      ## 2. Node.js 설치
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+
+      ## 3. 의존성 설치
+      - name: Install dependencies
+        run: npm ci
+
+      ## 4. Lint Test
+      - name: Run Lint
+        run: npm run lint
+      
+      ## 5. Unit Test
+      - name: Run Unit Tests
+        run: npm test -- --watchAll=false
+```
+
+#### Integration Test
+```yml
+name: Frontend Integration Test
+
+## release 브랜치로의 PR 생성시 CI 실행
+on:
+  pull_request:
+    branches:
+      - release
+
+defaults:
+  run:
+    working-directory: ./frontend # 프론트 디렉토리명에 맞게 수정
+
+jobs:
+  integration-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      ## 1. 코드 체크아웃
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      ## 2. Node.js 설치
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+
+      ## 3. 의존성 설치
+      - name: Install dependencies
+        run: npm ci
+
+      ## 4. 통합테스트 실행
+      - name: Run Integration Tests
+        run: npm run test:integration
+```
+#### 테스트 설정 (package.json)
+```yml
+"scripts": {
+    // 전체 테스트
+    "test": "jest --watchAll=false",
+    // 유닛 테스트
+    "test:unit": "jest --testPathPattern=unit --watchAll=false",
+    // 통합 테스트
+    "test:integration": "jest --testPathPattern=integration --watchAll=false"
+}
+```
 
 ### 백엔드
 
@@ -58,6 +149,93 @@ jobs:
       - name: Run Unit Tests
         run: ./gradlew test
 
+```
+
+#### Integration Test
+```yml
+name: Integration Test
+
+## release 브랜치로의 PR 생성시 CI 실행
+on:
+  pull_request:
+    branches:
+      - release
+
+jobs:
+  integration-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      ## 1. 코드 체크아웃
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      ## 2. JDK 17 설치
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      ## 3. 애플리케이션 빌드
+      - name: Build and Run Application
+        run: ./gradlew build
+      
+      ## 4. 통합 테스트 실행
+      - name: Run Integration Tests
+        run: ./gradlew integrationTest
+```
+
+#### 테스트 설정 (gradle)
+```yml
+# build.gradle
+plugins {
+    id 'java'
+    id 'checkstyle'
+}
+
+repositories {
+    mavenCentral()
+}
+
+// Junit 의존성 정의
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.9.3'
+}
+
+// UnitTest
+test {
+    useJUnitPlatform()
+}
+
+// LintTest
+checkstyle {
+    toolVersion = '10.3'
+    configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")
+}
+
+// 통합 테스트 실행을 위한 Task 정의
+sourceSets {
+    integrationTest {
+        java.srcDir file('src/integrationTest/java')
+        resources.srcDir file('src/integrationTest/resources')
+        compileClasspath += sourceSets.main.output + sourceSets.test.output
+        runtimeClasspath += sourceSets.main.output + sourceSets.test.output
+    }
+}
+
+configurations {
+    integrationTestImplementation.extendsFrom testImplementation
+    integrationTestRuntimeOnly.extendsFrom testRuntimeOnly
+}
+
+task integrationTest(type: Test) {
+    description = 'Runs integration tests.'
+    group = 'verification'
+    testClassesDirs = sourceSets.integrationTest.output.classesDirs
+    classpath = sourceSets.integrationTest.runtimeClasspath
+    shouldRunAfter test
+}
 ```
 
 
