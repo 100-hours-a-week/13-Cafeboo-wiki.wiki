@@ -2,15 +2,19 @@
 
 ---
 
-## CI 파이프라인 다이어그램
+## 1. CI 도입 배경
+
+## 2. CI 설계 문서
+
+### CI 파이프라인 다이어그램
 
 <img width="613" alt="image" src="https://github.com/user-attachments/assets/3d54f1b9-20c2-4793-a8b8-697191ac7f7e" />
 
-## 설정 및 스크립트 명세
+## 3. 설정 및 스크립트 명세
 
-### 프론트엔드
+### 3.1 프론트엔드
 
-#### Lint & Unit Test
+#### 3.1.1 Lint & Unit Test
 ```yml
 name: Frontend Lint and Unit Test
 
@@ -52,7 +56,7 @@ jobs:
         run: npm test -- --watchAll=false
 ```
 
-#### Integration Test
+#### 3.1.2 Integration Test
 ```yml
 name: Frontend Integration Test
 
@@ -89,7 +93,7 @@ jobs:
       - name: Run Integration Tests
         run: npm run test:integration
 ```
-#### 테스트 설정 (package.json)
+#### 3.1.3 테스트 설정 (package.json)
 ```yml
 "scripts": {
     // 전체 테스트
@@ -101,9 +105,9 @@ jobs:
 }
 ```
 
-### 백엔드
+### 3.2 백엔드
 
-#### Lint & Unit Test
+#### 3.2.1 Lint & Unit Test
 
 ```yml
 name: Lint and Unit Test
@@ -151,7 +155,7 @@ jobs:
 
 ```
 
-#### Integration Test
+#### 3.2.2 Integration Test
 ```yml
 name: Integration Test
 
@@ -186,7 +190,7 @@ jobs:
         run: ./gradlew integrationTest
 ```
 
-#### 테스트 설정 (gradle)
+#### 3.2.3 테스트 설정 (gradle)
 ```yml
 # build.gradle
 plugins {
@@ -239,9 +243,9 @@ task integrationTest(type: Test) {
 ```
 
 
-### AI
+### 3.3 AI
 
-#### Lint & Unit Test
+#### 3.3.1 Lint & Unit Test
 ```yml
 name: AI Lint and Test
 
@@ -285,7 +289,7 @@ jobs:
         run: pytest tests/unit
 ```
 
-#### Integration Test
+#### 3.3.2 Integration Test
 ```yml
 name: AI Integration Test
 
@@ -325,7 +329,7 @@ jobs:
         run: pytest tests/integration
 ```
 
-#### 테스트 설정(requirements.txt)
+#### 3.3.3 테스트 설정(requirements.txt)
 ```txt
 fastapi
 pytest
