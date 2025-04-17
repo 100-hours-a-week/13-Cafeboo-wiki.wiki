@@ -129,10 +129,11 @@ nohup java -jar app-previous.jar &
 #### 🔸 상세 스크립트
 
 
-### **Frontend** (Next.js)
-```
+### **Frontend** (React)
+```yml
 name: Deploy Frontend
 
+# main 브랜치로 푸시 시 CD 실행
 on:
   push:
     branches:
@@ -141,35 +142,55 @@ on:
       - 'frontend/**'
 
 jobs:
-  deploy:
+  deploy-frontend:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. 코드 체크아웃
       - name: Checkout Code
         uses: actions/checkout@v3
 
+      # 2. Node.js 설치
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
           node-version: '18'
 
+      # 3. 의존성 설치
       - name: Install Dependencies
         working-directory: ./frontend
         run: npm install
 
+      # 4. 프로젝트 빌드
       - name: Build Project
         working-directory: ./frontend
         run: npm run build
 
-      - name: Upload to GCP VM via SSH
+      # 5. 백업: 서버에 있는 기존 build 디렉토리 복사
+      - name: Backup existing frontend build
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            timestamp=$(date +%Y%m%d%H%M%S)
+            if [ -d ~/frontend/build ]; then
+              cp -r ~/frontend/build ~/frontend/build_backup_$timestamp
+              echo "✅ Backup complete: build_backup_$timestamp"
+            fi
+
+      # 6. 배포
+      - name: Upload new frontend build
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.GCP_HOST }}
           username: ${{ secrets.GCP_USER }}
           key: ${{ secrets.GCP_SSH_KEY }}
-          source: "./frontend/.next/**"
-          target: "~/frontend/.next/"
+          source: "./frontend/build/**"
+          target: "~/frontend/build"
 
+      # 7. 서버 재시작
       - name: Restart Frontend on Server
         uses: appleboy/ssh-action@v1.0.0
         with:
@@ -179,13 +200,59 @@ jobs:
           script: |
             pm2 restart frontend || pm2 start npm --name "frontend" -- run start
 
+      # 8. Health Check
+      - name: Health Check
+        id: health
+        uses: appleboy/ssh-action@v1.0.0
+        continue-on-error: true
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            echo "🩺 Running health check..."
+            for i in {1..5}; do
+              curl -f http://localhost:3000 || sleep 3
+            done
+
+      # 9. 롤백 (헬스체크 실패 시 실행)
+      - name: Rollback to previous build
+        if: steps.health.outcome == 'failure'
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            echo "❌ Health check failed. Rolling back..."
+            latest_backup=$(ls -td ~/frontend/build_backup_* | head -n 1)
+            if [ -d "$latest_backup" ]; then
+              rm -rf ~/frontend/build
+              cp -r "$latest_backup" ~/frontend/build
+              pm2 restart frontend
+              echo "✅ Rolled back to backup: $latest_backup"
+            else
+              echo "⚠️ No backup found. Rollback skipped."
+            fi
+
+      # 10. Slack Notification
+      - name: Notify Slack
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": ":rocket: *Frontend 배포 결과: `${{ steps.health.outcome }}`*\n• Repo: ${{ github.repository }}\n• Branch: ${{ github.ref_name }}\n• Triggered by: ${{ github.actor }}\n• <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|Workflow Link>"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 ```
 
 ### **Backend** (Spring Boot)
 
-```
+```yml
 name: Deploy Backend
 
+# main 브랜치로 푸시 시 CD 실행
 on:
   push:
     branches:
@@ -194,23 +261,42 @@ on:
       - 'backend/**'
 
 jobs:
-  deploy:
+  deploy-backend:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. 코드 체크아웃
       - name: Checkout Code
         uses: actions/checkout@v3
 
+      # 2. JDK 다운로드
       - name: Set up JDK 21
         uses: actions/setup-java@v3
         with:
           java-version: '21'
           distribution: 'temurin'
 
+      # 3. Gradle 빌드
       - name: Build with Gradle
         working-directory: ./backend
         run: ./gradlew clean build -x test
 
+      # 4. 기존 JAR 백업
+      - name: Backup existing JAR on server
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            mkdir -p ~/backend/backups
+            if ls ~/backend/*.jar 1> /dev/null 2>&1; then
+              timestamp=$(date +%Y%m%d%H%M%S)
+              cp ~/backend/*.jar ~/backend/backups/app_$timestamp.jar
+              echo "✅ JAR backed up to app_$timestamp.jar"
+            fi
+
+      # 5. 배포
       - name: Upload JAR to Server
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -220,6 +306,7 @@ jobs:
           source: "./backend/build/libs/*.jar"
           target: "~/backend/"
 
+      # 6. 서버 재시작
       - name: Restart Backend on Server
         uses: appleboy/ssh-action@v1.0.0
         with:
@@ -230,12 +317,60 @@ jobs:
             pkill -f 'java -jar' || true
             nohup java -jar ~/backend/*.jar > ~/backend/log.txt 2>&1 &
 
+      # 7. Health Check
+      - name: Health Check
+        id: health
+        uses: appleboy/ssh-action@v1.0.0
+        continue-on-error: true
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            echo "🩺 Running health check..."
+            for i in {1..5}; do
+              curl -f http://localhost:8080/actuator/health && exit 0 || sleep 3
+            done
+            exit 1
+
+      # 8. 롤백 (헬스체크 실패 시 실행)
+      - name: Rollback to previous JAR
+        if: steps.health.outcome == 'failure'
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            echo "❌ Health check failed. Rolling back..."
+            latest_backup=$(ls -t ~/backend/backups/app_*.jar | head -n 1)
+            if [ -f "$latest_backup" ]; then
+              rm -f ~/backend/*.jar
+              cp "$latest_backup" ~/backend/app.jar
+              pkill -f 'java -jar' || true
+              nohup java -jar ~/backend/app.jar > ~/backend/log.txt 2>&1 &
+              echo "✅ Rolled back to $latest_backup"
+            else
+              echo "⚠️ No backup found. Rollback skipped."
+            fi
+
+      # 9. Slack 알림
+      - name: Notify Slack
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": ":gear: *Backend 배포 결과: `${{ steps.health.outcome }}`*\n• Repo: ${{ github.repository }}\n• Branch: ${{ github.ref_name }}\n• Triggered by: ${{ github.actor }}\n• <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|Workflow Link>"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 ```
 ### **AI**
 
-```
+```yml
 name: Deploy AI Server
 
+# main 브랜치로 푸시 시 CD 실행
 on:
   push:
     branches:
@@ -244,13 +379,29 @@ on:
       - 'ai-server/**'
 
 jobs:
-  deploy:
+  deploy-ai:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. 코드 체크아웃
       - name: Checkout Code
         uses: actions/checkout@v3
 
+      # 2. 기존 코드 디렉토리 백업
+      - name: Backup existing AI server
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            timestamp=$(date +%Y%m%d%H%M%S)
+            if [ -d ~/ai-server ]; then
+              cp -r ~/ai-server ~/ai-server_backup_$timestamp
+              echo "✅ Backup complete: ai-server_backup_$timestamp"
+            fi
+
+      # 3. 배포
       - name: Upload Code to GCP VM
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -260,6 +411,7 @@ jobs:
           source: "./ai-server/**"
           target: "~/ai-server/"
 
+      # 4. 서버 재시작
       - name: Restart AI Server
         uses: appleboy/ssh-action@v1.0.0
         with:
@@ -268,9 +420,62 @@ jobs:
           key: ${{ secrets.GCP_SSH_KEY }}
           script: |
             cd ~/ai-server
+            python3 -m venv venv
+            source venv/bin/activate
             pip install -r requirements.txt
             pkill -f app.py || true
             nohup python3 app.py > log.txt 2>&1 &
+
+      # 5. Health Check
+      - name: Health Check
+        id: health
+        uses: appleboy/ssh-action@v1.0.0
+        continue-on-error: true
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            echo "🩺 Running health check..."
+            for i in {1..5}; do
+              curl -f http://localhost:8000/health && exit 0 || sleep 3
+            done
+            exit 1
+
+      # 6. 롤백 (헬스체크 실패 시 실행)
+      - name: Rollback to previous AI server
+        if: steps.health.outcome == 'failure'
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            echo "❌ Health check failed. Rolling back..."
+            latest_backup=$(ls -td ~/ai-server_backup_* | head -n 1)
+            if [ -d "$latest_backup" ]; then
+              rm -rf ~/ai-server
+              cp -r "$latest_backup" ~/ai-server
+              cd ~/ai-server
+              source venv/bin/activate || python3 -m venv venv && source venv/bin/activate
+              pip install -r requirements.txt
+              pkill -f app.py || true
+              nohup python3 app.py > log.txt 2>&1 &
+              echo "✅ Rolled back to $latest_backup"
+            else
+              echo "⚠️ No backup found. Rollback skipped."
+            fi
+
+      # 7. Slack 알림
+      - name: Notify Slack
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": ":robot_face: *AI 서버 배포 결과: `${{ steps.health.outcome }}`*\n• Repo: ${{ github.repository }}\n• Branch: ${{ github.ref_name }}\n• Triggered by: ${{ github.actor }}\n• <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|Workflow Link>"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
 ```
 #### 🔸 주요 환경 변수 및 GitHub Secrets
