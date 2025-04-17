@@ -58,9 +58,7 @@ feature/* | 개별 기능 개발
 
 #### 2.2 CD 파이프라인 흐름
 
-
-** 파이프라인 이미지 첨부 예정 **
-
+<img width="648" alt="image" src="https://github.com/user-attachments/assets/bc6df4cf-9e0a-46f2-b28f-51cc66feb8f1" />
 
 1. **Trigger**: main 브랜치에 push 발생
 
