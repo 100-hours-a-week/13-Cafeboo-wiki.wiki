@@ -13,6 +13,8 @@
 - 단일 VM 구조에서 SSH 기반 배포는 구현이 간단하고 관리 용이
 
 
+## 브랜치 전략
+
 ## 🛠️ 설계 과제
 
 ### 1. CD 도구 선택 및 필요성
@@ -30,7 +32,7 @@
 
 항목 | 내용
 -- | --
-적용 범위 | **운영 환경(prod)**에만 CD 적용
+적용 범위 | **운영 환경(prod)**에만 적용
 방식 | Continuous Delivery 방식 → main 브랜치에 push되면 자동으로 운영 서버에 배포됨
 배포 전략 |  기존 프로세스 종료 후 새로운 .jar 실행 (Blue-Green 미적용)
 롤백 전략 | 이전 .jar 자동 백업 + 스크립트로 복원 가능
@@ -109,86 +111,153 @@ nohup java -jar app-previous.jar &
 
 .github/workflows/cd.yml
 
-#### 🔸 스크립트 예시
+#### 🔸 상세 스크립트
 
+
+### **Frontend** (Next.js)
 ```
-name: CD to GCP VM
-
-##워크플로우 트리거 설정
+name: Deploy Frontend
 
 on:
   push:
     branches:
       - main
+    paths:
+      - 'frontend/**'
 
 jobs:
   deploy:
-    name: Deploy to GCP VM
     runs-on: ubuntu-latest
 
-## 환경 변수 설정
-    env:
-      JAR_NAME: app.jar
-      REMOTE_PATH: /home/${{ secrets.GCP_USER }}
-
     steps:
-    - name: Checkout source
-      uses: actions/checkout@v3
+      - name: Checkout Code
+        uses: actions/checkout@v3
 
-    - name: Set up JDK
-      uses: actions/setup-java@v3
-      with:
-        distribution: 'temurin'
-        java-version: '21'
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
 
-    - name: Build with Gradle
-      run: ./gradlew clean build -x test
+      - name: Install Dependencies
+        working-directory: ./frontend
+        run: npm install
 
-    - name: Copy jar to GCP VM via SCP
-      run: |
-        echo "${{ secrets.GCP_SSH_KEY }}" > key.pem
-        chmod 600 key.pem
+      - name: Build Project
+        working-directory: ./frontend
+        run: npm run build
 
-        scp -i key.pem -o StrictHostKeyChecking=no \
-          build/libs/${{ env.JAR_NAME }} \
-          ${{ secrets.GCP_USER }}@${{ secrets.GCP_HOST }}:${{ env.REMOTE_PATH }}/app.jar
+      - name: Upload to GCP VM via SSH
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          source: "./frontend/.next/**"
+          target: "~/frontend/.next/"
 
-    - name: Restart app via SSH
-      run: |
-        ssh -i key.pem -o StrictHostKeyChecking=no \
-          ${{ secrets.GCP_USER }}@${{ secrets.GCP_HOST }} << 'EOF'
-          
-          # Backup existing jar
-          mv ~/app.jar ~/app-previous.jar || true
+      - name: Restart Frontend on Server
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            pm2 restart frontend || pm2 start npm --name "frontend" -- run start
 
-          # Kill running Spring Boot app
-          pkill -f 'java -jar' || true
-
-          # Run new jar
-          nohup java -jar ~/app.jar > ~/app.log 2>&1 &
-
-          sleep 10
-
-          # Health check
-          curl -f http://localhost:8080/health || exit 1
-
-        EOF
-
-    - name: ✅ Success Notification
-      if: success()
-      run: |
-        curl -X POST -H 'Content-type: application/json' \
-        --data '{"text":"✅ 커피챗 배포 성공!"}' \
-        ${{ secrets.SLACK_WEBHOOK_URL }}
-
-    - name: ❌ Failure Notification
-      if: failure()
-      run: |
-        curl -X POST -H 'Content-type: application/json' \
-        --data '{"text":"❌ 커피챗 배포 실패. 수동 확인이 필요합니다."}' \
-        ${{ secrets.SLACK_WEBHOOK_URL }}
 ```
 
+### **Backend** (Spring Boot)
+
+```
+name: Deploy Backend
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Build with Gradle
+        working-directory: ./backend
+        run: ./gradlew clean build -x test
+
+      - name: Upload JAR to Server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          source: "./backend/build/libs/*.jar"
+          target: "~/backend/"
+
+      - name: Restart Backend on Server
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            pkill -f 'java -jar' || true
+            nohup java -jar ~/backend/*.jar > ~/backend/log.txt 2>&1 &
+
+```
+### **AI**
+
+```
+name: Deploy AI Server
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'ai-server/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Upload Code to GCP VM
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          source: "./ai-server/**"
+          target: "~/ai-server/"
+
+      - name: Restart AI Server
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USER }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            cd ~/ai-server
+            pip install -r requirements.txt
+            pkill -f app.py || true
+            nohup python3 app.py > log.txt 2>&1 &
+
+```
 #### 🔸 주요 환경 변수 및 GitHub Secrets
 
 변수명 | 설명
