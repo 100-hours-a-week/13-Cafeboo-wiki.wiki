@@ -1,6 +1,69 @@
-## ☕️ 2단계: CI(지속적 통합) 파이프라인 구축 설계
+# 2단계: CI(지속적 통합) 파이프라인 구축 설계
 
 ---
+
+## CI 파이프라인 다이어그램
+
+<img width="613" alt="image" src="https://github.com/user-attachments/assets/3d54f1b9-20c2-4793-a8b8-697191ac7f7e" />
+
+## 설정 및 스크립트 명세
+
+### 프론트
+
+### 백엔드
+
+#### Lint & Unit Test
+
+```yml
+name: Lint and Unit Test
+
+## develop 브랜치로의 PR 생성시 CI 실행
+on:
+  pull_request:
+    branches:
+      - develop
+
+jobs:
+  lint-unit:
+    runs-on: ubuntu-latest
+
+    steps:
+      ## 1. 코드 체크아웃
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      ## 2. JDK 설정
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      ## 3. Gradle 캐시 설정
+      - name: Cache Gradle packages
+        uses: actions/cache@v3
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      ## 4. Lint Test
+      - name: Lint Check
+        run: ./gradlew checkstyleMain checkstyleTest
+
+      ## 5. Unit Test
+      - name: Run Unit Tests
+        run: ./gradlew test
+
+```
+
+
+### AI
+
+
 
 ### ✅ 필요성 (Why)
 
