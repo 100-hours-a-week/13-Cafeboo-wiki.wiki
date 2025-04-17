@@ -35,9 +35,47 @@ MVP 단계에서는 빠른 배포와 피드백 수렴을 위해 **Big Bang 방�
 
 ## 2. CI 설계 문서
 
-### CI 파이프라인 다이어그램
+### 2.1 CI 도구
+
+#### 2.1.1 Github Actions
+본 프로젝트는 CI 도구로 Github Actions을 선택했으며, 선정 사유는 아래와 같습니다.
+
+**1. Github와의 통합**
+* 현재 Github에서 소스코드를 관리하고 있으며, 브랜치 전략 또한 Github 기반으로 운영되고 있습니다.
+
+**2. 간단한 설정과 높은 유연성**
+* YAML 파일로 워크플로우를 정의하므로, 빌드·테스트 단계를 쉽게 구성할 수 있습니다.
+
+**3. 비용 효율성**
+* 공개 저장소는 무료로 제공되어, 다른 CI 도구와 비교했을때 초기 프로젝트에 적합합니다.
+
+
+#### 2.1.2 다른 CI 도구와의 비교
+### 2.2 다른 CI 도구와의 비교
+
+| CI 도구           | 장점                                                                 | 단점                                                                 | 우리 서비스에 맞지 않는 이유 |
+|-------------------|----------------------------------------------------------------------|----------------------------------------------------------------------|------------------------------|
+| **GitHub Actions** | GitHub과 자연스러운 통합, 설정 간단, Marketplace 액션 풍부, 무료 플랜 제공 | GitHub 플랫폼 종속성                                                | ✅ 현재 GitHub 기반이라 가장 적합 |
+| **Jenkins**        | 강력한 커스터마이징, 플러그인 다양, 자체 서버 운영 가능              | 설치 복잡, 서버 관리 필요, 러닝 커브 높음                           | ❌ 자체 서버 구축 및 유지보수가 부담 |
+| **GitLab CI/CD**   | GitLab과 완벽한 통합, 기본 러너 제공, 설정 직관적                    | GitHub와는 별도 플랫폼, 전환 비용 존재                              | ❌ 소스코드를 GitHub에서 관리 중 |
+| **CircleCI**       | 빠른 빌드 속도, 병렬 처리 최적화, Docker 지원 우수                    | 무료 플랜 제한적, 고성능 사용 시 비용 증가 가능                     | ❌ 무료 플랜 한계로 비용 부담 가능성 |
+| **Travis CI**      | GitHub와 연동 쉬움, 간단한 설정                                      | 업데이트 느림, 커뮤니티 축소, 무료 플랜 제약                         | ❌ 유지 관리와 커뮤니티 활력이 떨어짐 |
+
+### 2.2 CI 파이프라인 다이어그램
 
 <img width="613" alt="image" src="https://github.com/user-attachments/assets/3d54f1b9-20c2-4793-a8b8-697191ac7f7e" />
+
+| 단계 구분          | 설명                                                                 | 적용 서비스   | 실행 조건 (브랜치)       |
+|-------------------|----------------------------------------------------------------------|----------------|--------------------------|
+| 1. Checkout       | GitHub Actions에서 코드 다운로드 및 워킹 디렉토리 지정                  | 전체           | 모든 단계에 공통 적용     |
+| 2. 환경 세팅       | 언어 및 런타임 환경 설정 (Node.js / JDK / Python)                     | 전체           | 모든 단계에 공통 적용     |
+| 3. Dependency 설치 | 각 언어별 의존성 설치 (npm ci, pip install, gradle 등)                | 전체           | 모든 단계에 공통 적용     |
+| 4. Lint Test       | 코드 스타일 및 정적 분석 (ESLint, Checkstyle, flake8 등)               | 프론트, 백엔드, AI | `develop` 브랜치 PR 시    |
+| 5. Unit Test       | 단위 테스트 실행 (Jest, JUnit, pytest 등)                             | 프론트, 백엔드, AI | `develop` 브랜치 PR 시    |
+| 6. Integration Test| 서비스 통합 테스트 (Jest, Gradle Task, Pytest 등)                     | 프론트, 백엔드, AI | `release` 브랜치 PR 시    |
+
+### 2.3 브랜치 전략
+<img width="792" alt="image" src="https://github.com/user-attachments/assets/3b69ffd9-d758-4f8f-af34-1070e6fb68b3" />
 
 ## 3. 설정 및 스크립트 명세
 
@@ -83,6 +121,23 @@ jobs:
       ## 5. Unit Test
       - name: Run Unit Tests
         run: npm test -- --watchAll=false
+
+  ## CI 완료 시 slack 알림      
+  notify-slack:
+    needs: frontend-ci
+    runs-on: ubuntu-latest
+    if: always()  # 실패하더라도 실행됨
+
+    steps:
+      - name: Send Slack Notification
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": "🛠️ Frontend Lint & Unit Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 ```
 
 #### 3.1.2 Integration Test
@@ -121,6 +176,23 @@ jobs:
       ## 4. 통합테스트 실행
       - name: Run Integration Tests
         run: npm run test:integration
+
+  ## CI 완료 시 slack 알림      
+  notify-slack:
+    needs: frontend-ci
+    runs-on: ubuntu-latest
+    if: always()  # 실패하더라도 실행됨
+
+    steps:
+      - name: Send Slack Notification
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": "🛠️ Frontend Integration Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 ```
 #### 3.1.3 테스트 설정 (package.json)
 ```yml
@@ -182,6 +254,23 @@ jobs:
       - name: Run Unit Tests
         run: ./gradlew test
 
+  ## CI 완료 시 slack 알림      
+  notify-slack:
+    needs: frontend-ci
+    runs-on: ubuntu-latest
+    if: always()  # 실패하더라도 실행됨
+
+    steps:
+      - name: Send Slack Notification
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": "🛠️ Backend Lint & Unit Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
 ```
 
 #### 3.2.2 Integration Test
@@ -217,6 +306,22 @@ jobs:
       ## 4. 통합 테스트 실행
       - name: Run Integration Tests
         run: ./gradlew integrationTest
+  ## CI 완료 시 slack 알림      
+  notify-slack:
+    needs: frontend-ci
+    runs-on: ubuntu-latest
+    if: always()  # 실패하더라도 실행됨
+
+    steps:
+      - name: Send Slack Notification
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": "🛠️ Backend Integration Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 ```
 
 #### 3.2.3 테스트 설정 (gradle)
@@ -316,6 +421,23 @@ jobs:
       ## 5. Unit Test
       - name: Run Unit Tests (pytest)
         run: pytest tests/unit
+
+  ## CI 완료 시 slack 알림      
+  notify-slack:
+    needs: frontend-ci
+    runs-on: ubuntu-latest
+    if: always()  # 실패하더라도 실행됨
+
+    steps:
+      - name: Send Slack Notification
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": "🛠️ AI Lint & Unit Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 ```
 
 #### 3.3.2 Integration Test
@@ -356,6 +478,23 @@ jobs:
       ## 통합 테스트 실행
       - name: Run Integration Tests (pytest)
         run: pytest tests/integration
+
+  ## CI 완료 시 slack 알림      
+  notify-slack:
+    needs: frontend-ci
+    runs-on: ubuntu-latest
+    if: always()  # 실패하더라도 실행됨
+
+    steps:
+      - name: Send Slack Notification
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": "🛠️ AI Integration Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 ```
 
 #### 3.3.3 테스트 설정(requirements.txt)
