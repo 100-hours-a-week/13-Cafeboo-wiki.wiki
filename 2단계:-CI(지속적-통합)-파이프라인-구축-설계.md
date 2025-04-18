@@ -76,15 +76,16 @@ MVP 단계에서는 빠른 배포와 피드백 수렴을 위해 **Big Bang 방�
 | 7. Slack 알림      | 테스트 및 빌드 결과를 Slack으로 전송하여 실시간 피드백 제공             | 프론트, 백엔드, AI  | 모든 브랜치, 항상(`always()`) |
 
 ### 2.3 브랜치 전략
-<img width="792" alt="image" src="https://github.com/user-attachments/assets/3b69ffd9-d758-4f8f-af34-1070e6fb68b3" />
+<img width="672" alt="image" src="https://github.com/user-attachments/assets/24fc5a1a-c138-4952-88aa-d869dc3aaf83" />
 
 | 브랜치 이름     | 역할 설명                                           | 트리거 여부 | 수행 단계                             |
 |----------------|------------------------------------------------------|-------------|----------------------------------------|
 | feature/*      | 개별 기능 개발 브랜치                                | ❌          | CI 미실행                              |
-| develop        | 기능 통합 및 1차 테스트 브랜치                        | ✅          | Lint Test, Unit Test                  |
-| release        | 통합 테스트 및 QA 브랜치                              | ✅          | Integration Test                      |
+| develop        | 기능 통합 및 1차 테스트 브랜치                        | ✅          | Lint Test                  |
+| release        | 통합 테스트 및 버전 관리 브랜치                              | ✅          | Unit Test, Integration Test                      |
+| stage       | QA 브랜치                              | ❌          | CI 미실행                     |
 | main           | 운영 배포 브랜치                                      | ❌ (CD용)   | CI 없음 (CD 툴 통해 배포 시 실행)     |
-| hotfix/*       | 운영 중 긴급 수정 브랜치                              | ✅          | Lint Test, Unit Test (`develop` 병합) |
+| hotfix/*       | 운영 중 긴급 수정 브랜치                              | ✅          | Lint Test (`develop` 병합) |
 
 > ⚠️ 모든 PR은 지정된 CI 테스트를 통과해야만 병합이 가능하며,
 > CI 파이프라인이 실패할 경우 해당 PR은 실패 처리되어 merge할 수 없습니다.
