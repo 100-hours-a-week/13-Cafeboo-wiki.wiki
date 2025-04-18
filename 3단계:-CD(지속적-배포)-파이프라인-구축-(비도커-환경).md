@@ -15,14 +15,16 @@
 
 ## ✏️ 브랜치 전략
 
+<img width="672" alt="image" src="https://github.com/user-attachments/assets/398fc105-e0b0-4eb3-bb28-5b552c019c89" />
 
-브랜치 | 목적 | 
--- | -- | 
-main | 프로덕션(운영) 배포용 
-stage | 운영 전 사전 검증 
-dev | 통합 개발 브랜치
-feature/* | 개별 기능 개발
-
+| 브랜치 이름     | 역할 설명                                           | 트리거 여부 | 수행 단계                             |
+|----------------|------------------------------------------------------|-------------|----------------------------------------|
+| feature/*      | 개별 기능 개발 브랜치                                | ❌          | 미실행                              |
+| develop        | 기능 통합 및 1차 테스트 브랜치                        | ✅           | Lint Test                  |
+| release        | 통합 테스트 및 버전 관리 브랜치                              |  ✅          | Unit Test, Integration Test                      |
+| stage       | QA 브랜치                              | ❌           | STAGE 환경 CD 예정                     |
+| main           | 운영 배포 브랜치                                      | ✅    | PROD 환경 CD     |
+| hotfix/*       | 운영 중 긴급 수정 브랜치                              |   ❌        | Lint Test (`develop` 병합) |
 
 
 ## 🛠️ 설계 과제
