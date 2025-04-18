@@ -244,10 +244,9 @@
 - 커뮤니티/게시판/채팅 등에서 콘텐츠 안전성을 위해 사전 필터링 용도로 사용
 
 ### 연동 관계
-- **Java 백엔드**에서 FastAPI로 입력 문장을 POST
-- 내부적으로 KoBERT 모델에 추가적으로 aihub 데이터를 이용해 toxic 단어를 학습후 사용
-- 분류 결과 (`is_toxic`, `label`, `score`)를 포함한 JSON 응답 생성
-- 결과는 Java 백엔드에서 클라이언트로 전달, 차단/허용 여부 판단에 활용
+- 사용자가 채팅 또는 게시글을 작성할 때, 백엔드 서버는 우선 키워드 기반 필터링을 수행한 후 AI 서버에 본 API를 호출한다.
+- AI 서버는 문장의 비속어, 공격적 표현, 혐오 표현 정도를 분석하여 백엔드에 반환한다.
+- 백엔드는 응답값을 바탕으로 콘텐츠 생성/등록을 허용하거나 차단하며, 서비스 정책에 따라 메시지 안내를 할 수 있다.
 
 ### 요청 파라미터
 ```json
@@ -277,10 +276,11 @@
 ```json
 {
   "status": "error",
-  "code": "invalid_request",
   "message": "잘못된 요청입니다.",
-  "detail": "필수 파라미터 'text'가 누락되었습니다.",
-  "data": null
+  "data": {
+    "code": "invalid_request",
+    "detail": "필수 파라미터 'text'가 누락되었습니다."
+  }
 }
 ```
 
@@ -288,10 +288,11 @@
 ```json
 {
   "status": "error",
-  "code": "memory_limit_exceeded",
   "message": "서버 내부 오류가 발생했습니다.",
-  "detail": "대량의 동시 요청으로 인해 서버 메모리가 부족합니다. 잠시 후 다시 시도해 주세요.",
-  "data": null
+  "data": {
+    "code": "memory_limit_exceeded",
+    "detail": "대량의 동시 요청으로 인해 서버 메모리가 부족합니다. 잠시 후 다시 시도해 주세요."
+  }
 }
 ```
 
@@ -309,10 +310,10 @@
 - 생성형 메시지를 통해 사용자가 자신의 루틴을 돌아볼 수 있도록 돕는 기능
 
 ### 연동 관계
-- **Java 백엔드**에서 FastAPI 호출
-- **DB 또는 Redis에서 최근 일주일 섭취 이력** 조회
-- 일정한 템플릿 혹은 LLM 기반 요약 모델을 통해 리포트 생성
-- JSON 응답으로 요약 텍스트 제공 → Java → 유저에게 출력
+- 사용자의 요청 없이 **백엔드 서버에서 배치 작업으로 주기적으로 호출**된다.
+- 백엔드는 각 사용자의 최근 일주일간 카페인 섭취 데이터를 수집하여 AI 서버에 전달한다.
+- AI 서버는 해당 데이터를 기반으로 **루틴의 리듬/패턴/균형을 분석하고**, 요약된 자연어 리포트를 생성하여 반환한다.
+- 생성된 리포트는 백엔드에서 저장되며, 사용자 홈 또는 리포트 탭을 통해 조회할 수 있다.
 
 ### 요청 파라미터
 ```json
@@ -361,21 +362,23 @@
 ```json
 {
   "status": "error",
-  "code": "invalid_request",
   "message": "잘못된 요청입니다.",
-  "detail": "필수 파라미터 'percentage_of_limit'가 누락되었습니다.",
-  "data": null
+  "data": {
+    "code": "invalid_request",
+    "detail": "필수 파라미터 'percentage_of_limit'가 누락되었습니다."
+  }
 }
 ```
 
 #### 500 Internal Server Error
 ```json
 {
-  "status": "error",                     
-  "code": "resource_exhausted",         
-  "message": "서버 내부 오류가 발생했습니다.",   
-  "detail": "컴퓨팅 리소스 부족으로 AI 추론을 완료할 수 없었습니다. 입력된 데이터의 양을 줄이거나 나중에 다시 시도해주세요.",
-  "data": null
+  "status": "error",                            
+  "message": "서버 내부 오류가 발생했습니다.", 
+  "data": {
+    "code": "resource_exhausted",
+    "detail": "컴퓨팅 리소스 부족으로 AI 추론을 완료할 수 없었습니다. 입력된 데이터의 양을 줄이거나 나중에 다시 시도해주세요."
+  }
 }
 ```
 
@@ -479,20 +482,22 @@
 ```json
 {
   "status": "error",
-  "code": "invalid_request",
   "message": "잘못된 요청입니다.",
-  "detail": "필수 파라미터 'last_intake_hour'가 누락되었습니다.",
-  "data": null
+  "data": {
+    "code": "invalid_request",
+    "detail": "필수 파라미터 'last_intake_hour'가 누락되었습니다."
+  }
 }
 ```
 #### 500 Internal Server Error
 ```json
 {
   "status": "error",
-  "code": "recommendation_failed",
   "message": "커피 추천에 실패했습니다.",
-  "detail": "AI 추천 서버에서 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
-  "data": null
+  "data": {
+    "code": "recommendation_failed",
+    "detail": "AI 추천 서버에서 오류가 발생했습니다. 잠시 후 다시 시도해주세요."
+  }
 }
 ```
 
