@@ -108,8 +108,10 @@
 {
   "status": "error",
   "message": "잘못된 요청입니다.",
-  "data": "code": "invalid_request","detail": "필수 파라미터 'age'가 누락되었습니다.",
-  
+  "data": {
+    "code": "invalid_request",
+    "detail": "필수 파라미터 'age'가 누락되었습니다."
+  }
 }
 
 ```
@@ -118,10 +120,11 @@
 ```json
 {
   "status": "error",
-  "code": "internal_server_error",
   "message": "서버 내부 오류가 발생했습니다.",
-  "detail": "모델을 로드하는 과정에서 오류가 발생했습니다.",
-  "data": null
+  "data": {
+    "code": "internal_server_error",
+    "detail": "모델을 로드하는 과정에서 오류가 발생했습니다."
+  }
 }
 ```
 
