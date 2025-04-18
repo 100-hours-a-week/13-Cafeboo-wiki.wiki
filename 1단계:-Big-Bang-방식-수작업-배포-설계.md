@@ -120,7 +120,7 @@
 - 각 디렉토리에서 `git pull` 후 빌드/실행
 
 
-✅ 프론트엔드 (Next.js / React)
+✅ 프론트엔드 (React)
 
 | 단계 | 설명 |
 |------|------|
@@ -128,7 +128,6 @@
 | 2 | `npm install` → `npm run build` |
 | 3 | 정적 파일을 `/var/www/html/`로 복사 |
 | 4 | Nginx가 80/443 포트로 정적 파일 서비스 |
-| 5 | (선택) `certbot`으로 HTTPS 적용 |
 
 
 ✅ Spring Boot 백엔드
