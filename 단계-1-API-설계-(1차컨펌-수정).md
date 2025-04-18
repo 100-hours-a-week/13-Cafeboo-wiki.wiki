@@ -138,12 +138,13 @@
 
 ### 역할
 - 현재 시간과 수면 시간, 기존 카페인 섭취량을 고려하여 **추가 카페인 섭취 가능 여부**를 판단함
-- 시간에 따른 카페인 대사 속도를 고려해 **카페인이 수면에 미치는 영향**을 예측
 
 ### 연동 관계
 - 사용자가 음료를 추가 했을때 호출된다.
 - 예: 빽다방 아메리카노 s사이즈 추가.
-
+- 사용자가 신체 정보를 변경했을경우 호출된다.
+- 예: 임신정보 변경.
+- 백엔드 서버에서 응답을 받은뒤 가공을 통해 사용자에게 제공.
 
 
 ### 요청 파라미터
@@ -155,7 +156,18 @@
   "caffeine_limit": 450,
   "current_caffeine": 300,
   "caffeine_sensitivity": 67,
-  "caffeine_left": 150
+  "caffeine_left": 150,
+  "target_residual_at_sleep": 50.0,
+  "residual_at_sleep": 38.7,
+  "planned_caffeine_intake": 125,
+  "gender": "M",
+  "age": 27,
+  "weight": 75.1,
+  "height": 177,
+  "is_smoker": 1,
+  "take_hormonal_contraceptive": 0,
+  "caffeine_sensitivity": 67
+  
 }
 ```
 
@@ -167,6 +179,18 @@
 - `current_caffeine`: Integer
 - `caffeine_sensitivity`: Integer
 - `caffeine_left`: Integer
+- `user_id`: String
+- `model_hint`: String
+- `gender`: String
+- `age`: Integer
+- `weight`: Float
+- `height`: Integer
+- `is_smoker`: Integer
+- `take_hormonal_contraceptive`: Integer
+- `caffeine_sensitivity`: Integer
+- `target_residual_at_sleep`: Float,
+- `residual_at_sleep`: Float,
+- `planned_caffeine_intake`: Integer
 
 ### 응답
 
@@ -174,10 +198,10 @@
 ```json
 
 { "status": "success",  
-  "message": "유저를 위한 커피 섭취 가이드가 생성되었습니다.",
+  "message": "추가 커피 섭취 가능여부가 생성되었습니다.",
   "data": {
     "user_id": "peter123",
-    "caffeine_status": "지금 커피를 추가로 마시면 수면에 영향을 줄 수 있어요."
+    "caffeine_status": "N"
   }
 }
 ```
@@ -186,10 +210,11 @@
 ```json
 {
   "status": "error",
-  "code": "invalid_request",
   "message": "잘못된 요청입니다.",
-  "detail": "필수 파라미터 'caffeine_limit'이 누락되었습니다.",
-  "data": null
+  "data": {
+    "code": "invalid_request",
+    "detail": "필수 파라미터 'caffeine_limit'이 누락되었습니다."
+  }
 }
 ```
 
@@ -197,12 +222,14 @@
 ```json
 {
   "status": "error",
-  "code": "resource_exhausted",
   "message": "서버 내부 오류가 발생했습니다.",
-  "detail": "컴퓨팅 리소스 부족으로 AI 추론을 완료할 수 없었습니다.",
-  "data": null
+  "data": {
+    "code": "resource_exhausted",
+    "detail": "컴퓨팅 리소스 부족으로 AI 추론을 완료할 수 없었습니다."
+  }
 }
 ```
+
 
 ## 사용자 입력 검열
 
