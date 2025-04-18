@@ -120,8 +120,8 @@ deploy |
 ## ERD
 - [ERD Cloud](https://www.erdcloud.com/d/ydjerfnBWL4WHcRZ2)
 - [테이블 정의서 및 설계 근거](https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/BE-%EC%84%A4%EA%B3%84%EA%B3%BC%EC%A0%9C-1%EB%8B%A8%EA%B3%84:-%ED%85%8C%EC%9D%B4%EB%B8%94-%EC%A0%95%EC%9D%98%EC%84%9C-%EB%B0%8F-%EC%84%A4%EA%B3%84-%EA%B7%BC%EA%B1%B0)
-<img width=90% height=90% alt="Image" src="https://github.com/user-attachments/assets/ad698ab2-2885-4cde-938b-c9aeda4d068f" />
-- [테이블 정의서 및 설계 근거] 노션으로 보기(https://www.notion.so/1d7b43be904c80b4a638db22f47b1247)
+- [테이블 정의서 및 설계 근거-> 노션으로 보기](https://www.notion.so/1d7b43be904c80b4a638db22f47b1247)
+
 <img width=90% height=90% alt="Image" src="https://github.com/user-attachments/assets/ad698ab2-2885-4cde-938b-c9aeda4d068f" />
 
 <br />
