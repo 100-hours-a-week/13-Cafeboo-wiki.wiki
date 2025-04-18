@@ -275,15 +275,7 @@ clf = LGBMClassifier(
 ⏱️ 예측 시간: 0.002048초
 
 ---
-## 커피 추천
-
-### 기본 정보
-| 항목 | 내용 |
-|------|------|
-| **메서드** | POST |
-| **엔드포인트** | `/internal/ai/coffee_recommand` |
-
-
+# 5. 커피 추천
 ### 역할
 - 사용자 특성과 카페인 섭취 패턴을 분석하여 **개인화된 커피 추천** 제공
 - 초기 사용자(Cold Start)는 규칙 기반으로, 이후에는 ML 기반 랭킹 모델로 진화
@@ -292,65 +284,84 @@ clf = LGBMClassifier(
 - **Java 백엔드**에서 사용자 특성 데이터와 후보 커피 목록 전달
 - API는 방식에 따라:
   - **초기 사용자**: 간단한 규칙 기반 필터링 및 정렬
-  - **충분한 데이터 확보 후**: LightGBM 같은 랭킹 모델 사용
+  - **충분한 데이터 확보 후**: LightGBM 랭킹 모델 사용
 - 결과는 추천 커피 리스트로 응답 → Java 백엔드 → 사용자에게 표시
 - 추후 버전에서는 유저 클러스터링 통해 협업 필터링 방식 적용 가능
 
-### 요청 파라미터
+### 
+사용자의 건강 정보 및 카페인 섭취 패턴에 기반하여, **현재 시점에 적합한 커피 Top-N을 추천**하는 모델 개발
 
-#### Cold Start 단계 (Rule 기반 추천)
-```json
-{
-  "user_id": "peter123",
-  "user_features": {
-    "caffeine_sensitivity": 80,
-    "average_sleep_duration": 5.5,
-    "prefers_decaf": true
-  }
-}
+## 5-1 적용 데이터 
+- **사용자 정보 (`user_features`)**
+  - 성별, 나이, 체중, 흡연 여부, 카페인 민감도
+  - 하루 평균 섭취량, 첫/마지막 섭취 시각, 디카페인 비율
+
+- **커피 후보 정보 (`candidate_coffees`)**
+  - 커피 종류, 카페인 함량, 맛 프로파일, 디카페인 여부 등
+
+- **예측 목표**
+  - 각 커피 후보에 대해 **사용자 선호도 또는 적합도 점수 추정 → Top-N 추천**
+
+## 5-2 적용 가능한 AI 모델 
+| 모델 유형                         | 설명 |
+|----------------------------------|------|
+| **LightGBM Ranker **       | 사용자-커피 쌍에 대해 랭킹 점수 학습 (Lambdarank 기반) |
+| LightGBMClassifier               | 추천 여부를 이진 분류로 처리하고 `predict_proba`를 Top-N 랭킹에 활용 |
+| Neural Matching (DSSM, DeepFM)  | 사용자-커피 임베딩 기반 유사도 추정 (딥러닝 기반) |
+| XGBoost Ranker                   | 트리 기반 랭커로 높은 정확도와 속도 |
+| Transformer 기반 (BERT4Rec 등) | 시퀀스 기반, 클릭 로그/이력 활용 가능 (고도화된 설정) |
+
+| 조건                                      | 추천 모델           |
+|-------------------------------------------|----------------------|
+| 소규모 데이터, 높은 해석 가능성 필요       | ✅ LightGBMClassifier / Ranker |
+| 실시간 추론 + 성능 중요                    | ✅ XGBoost Ranker / LightGBM |
+| 사용자 행동 이력까지 활용하고 싶을 때      | DeepFM, DSSM, DIN    |
 
 
-```
+## 5-3 모델 비교 : LightGBM Ranker vs Pairwise Classifier (LGBMClassifier)
 
-#### LightGBM Ranker 사용 시
-```json
-{
-  "user_id": "peter123",
-  "candidate_coffees": [
-    {
-      "coffee_id": "C001",
-      "type": "콜드브루",
-      "caffeine_mg": 150,
-      "flavor_profile": "산미",
-      "is_decaf": false
-    },
-    {
-      "coffee_id": "C002",
-      "type": "라떼",
-      "caffeine_mg": 120,
-      "flavor_profile": "고소함",
-      "is_decaf": false
-    },
-    {
-      "coffee_id": "C003",
-      "type": "디카페인 아메리카노",
-      "caffeine_mg": 5,
-      "flavor_profile": "깔끔함",
-      "is_decaf": true
-    }
-  ],
-  "user_features": {
-    "gender": "M",
-    "age": 27,
-    "weight": 75.1,
-    "is_smoker": 1,
-    "caffeine_sensitivity": 67,
-    "avg_intake_per_day": 2.5,
-    "first_intake_hour": 9,
-    "last_intake_hour": 17,
-    "decaf_ratio": 0.2
-  },
-  "top_n": 3
-}
+| 항목                         | **LightGBM Ranker**                                 | **Pairwise Classifier (LGBMClassifier)**          |
+|------------------------------|-----------------------------------------------------|---------------------------------------------------|
+| **모델 목적**                | 사용자 그룹 내 **커피 순위(랭킹)** 예측             | 사용자-커피 쌍의 **선호 여부(0/1)** 예측          |
+| **학습 방식**                | **Pairwise 랭킹 학습** (예: A > B)                  | **Binary classification**                         |
+| **입력 라벨**                | 선호 비교 기반 (랭킹 목적)                         | 0 또는 1 (선호 여부)                              |
+| **예측 출력**                | 랭킹 점수 (높을수록 상위)                          | 확률값 (높을수록 선호 가능성↑)                    |
+| **사용자 그룹 정보**         | ✅ 필요 (`group_id`로 명시)                         | ❌ 필요 없음                                      |
+| **모델 구현 방식**           | `LGBMRanker(objective='lambdarank')`               | `LGBMClassifier(objective='binary')`              |
+
+
+### 성능과 실용성
+
+| 항목                   | **LightGBM Ranker**            | **LGBMClassifier**                |
+|------------------------|----------------------------------|-----------------------------------|
+| **실행 속도**          | 빠름 (하지만 그룹 구조 필요)     | 매우 빠름                         |
+| **Top-N 추천 성능**     | ✅ 매우 적합                     | 가능하나 soft rank 기반            |
+| **예측 해석 용이성**    | 중간 (상대적 점수)              | ✅ 명확 (확률 기반)                |
+| **실시간 API 적용성**  | 가능 (구조 약간 복잡함)         | ✅ 매우 좋음 (간단한 모델 구조)   |
+
+### 실전 적용 상황별 모델 선택
+| 상황                                                         | 추천 모델             |
+|--------------------------------------------------------------|------------------------|
+| 사용자 그룹 내에서 커피를 **랭킹 순서로 추천**하고 싶을 때     | ⭐ `LightGBM Ranker`   |
+| 사용자가 커피를 **지금 마셔도 될지 판단**하고 싶을 때         | ⭐ `LGBMClassifier`    |
+| 간단한 API 설계 및 운영 중심의 서비스                        | ✅ `Classifier`        |
+| 선호 이력을 상대 비교 형식으로 라벨링 가능할 경우             | ✅ `Ranker`            |
+
+### 요약
+- **LightGBM Ranker**:  
+  → 사용자의 커피 후보들을 **정렬하여 Top-N 추천**하고자 할 때 강력한 성능
+- **LGBMClassifier**:  
+  → 특정 커피에 대해 "이 사용자가 선호할 가능성은?"을 예측하여 추천할 때 효율적
+
+## 5-4 AI 모델 선택: **LightGBM Ranker**
+> 사용자-커피 조합을 랭킹 모델로 학습하는 **LightGBM Ranker**는  
+> 현재 커피 추천 문제에 가장 적합한 구조
+> 빠르고 해석 가능하며 실시간 서비스에도 적용에 용이
+> 사용자의 커피 후보들을 **정렬하여 Top-N 추천**하고자 할 때 강력한 성능
+
+### 장점
+- 빠르고 효율적인 랭킹 예측
+- 복잡한 사용자-커피 관계를 학습
+- 학습 시 `group` 단위로 사용자의 후보 커피 묶어서 학습
 
 ```
