@@ -220,6 +220,12 @@ terraform/
 
 - [3단계: CD(지속적 배포) 파이프라인 구축 (비도커 환경)](https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/3%EB%8B%A8%EA%B3%84:-CD(%EC%A7%80%EC%86%8D%EC%A0%81-%EB%B0%B0%ED%8F%AC)-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EA%B5%AC%EC%B6%95-(%EB%B9%84%EB%8F%84%EC%BB%A4-%ED%99%98%EA%B2%BD))
 
+- [4단계: Docker 컨테이너화 배포](https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/4%EB%8B%A8%EA%B3%84:-Docker-%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88%ED%99%94-%EB%B0%B0%ED%8F%AC)
+
+- [5단계: Kubeadm 오케스트레이션](https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/5%EB%8B%A8%EA%B3%84:-Kubeadm-%EC%98%A4%EC%BC%80%EC%8A%A4%ED%8A%B8%EB%A0%88%EC%9D%B4%EC%85%98)
+
+- [6단계: Kubernetes(AWS ECS or EKS)기반 배포 자동화](https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/6%EB%8B%A8%EA%B3%84:-Kubernetes(AWS-ECS-or-EKS)%EA%B8%B0%EB%B0%98-%EB%B0%B0%ED%8F%AC-%EC%9E%90%EB%8F%99%ED%99%94)
+
 ## 📎 참고 링크
 
 - [Argo CD 공식 문서](https://argo-cd.readthedocs.io/)
