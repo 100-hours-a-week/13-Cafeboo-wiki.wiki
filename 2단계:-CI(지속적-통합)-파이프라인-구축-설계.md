@@ -94,9 +94,9 @@ MVP 단계에서는 빠른 배포와 피드백 수렴을 위해 **Big Bang 방�
 
 ### 3.1 프론트엔드
 
-#### 3.1.1 Lint & Unit Test
+#### 3.1.1 Lint Test
 ```yml
-name: Frontend Lint and Unit Test
+name: Frontend Lint Test
 
 ## develop 브랜치로의 PR 생성시 CI 실행
 on:
@@ -130,10 +130,6 @@ jobs:
       ## 4. Lint Test
       - name: Run Lint
         run: npm run lint
-      
-      ## 5. Unit Test
-      - name: Run Unit Tests
-        run: npm test -- --watchAll=false
 
   ## CI 완료 시 slack 알림      
   notify-slack:
@@ -153,9 +149,9 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 ```
 
-#### 3.1.2 Integration Test
+#### 3.1.2 Lint & Integration Test
 ```yml
-name: Frontend Integration Test
+name: Frontend Unit and Integration Test
 
 ## release 브랜치로의 PR 생성시 CI 실행
 on:
@@ -186,7 +182,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      ## 4. 통합테스트 실행
+      ## 4. Unit Test
+      - name: Run Unit Tests
+        run: npm test -- --watchAll=false
+
+
+      ## 5. 통합테스트 실행
       - name: Run Integration Tests
         run: npm run test:integration
 
@@ -202,7 +203,7 @@ jobs:
         with:
           payload: |
             {
-              "text": "🛠️ Frontend Integration Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
+              "text": "🛠️ Frontend Unit & Integration Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
@@ -221,10 +222,10 @@ jobs:
 
 ### 3.2 백엔드
 
-#### 3.2.1 Lint & Unit Test
+#### 3.2.1 Lint Test
 
 ```yml
-name: Lint and Unit Test
+name: Backend Lint Test
 
 ## develop 브랜치로의 PR 생성시 CI 실행
 on:
@@ -263,10 +264,6 @@ jobs:
       - name: Lint Check
         run: ./gradlew checkstyleMain checkstyleTest
 
-      ## 5. Unit Test
-      - name: Run Unit Tests
-        run: ./gradlew test
-
   ## CI 완료 시 slack 알림      
   notify-slack:
     needs: frontend-ci
@@ -279,7 +276,7 @@ jobs:
         with:
           payload: |
             {
-              "text": "🛠️ Backend Lint & Unit Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
+              "text": "🛠️ Backend Lint Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
@@ -288,7 +285,7 @@ jobs:
 
 #### 3.2.2 Integration Test
 ```yml
-name: Integration Test
+name: Backend Unit and Integration Test
 
 ## release 브랜치로의 PR 생성시 CI 실행
 on:
@@ -316,7 +313,11 @@ jobs:
       - name: Build and Run Application
         run: ./gradlew build
       
-      ## 4. 통합 테스트 실행
+      ## 4. Unit Test
+      - name: Run Unit Tests
+        run: ./gradlew test
+
+      ## 5. 통합 테스트 실행
       - name: Run Integration Tests
         run: ./gradlew integrationTest
   ## CI 완료 시 slack 알림      
@@ -331,7 +332,7 @@ jobs:
         with:
           payload: |
             {
-              "text": "🛠️ Backend Integration Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
+              "text": "🛠️ Backend Unit & Integration Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
@@ -392,9 +393,9 @@ task integrationTest(type: Test) {
 
 ### 3.3 AI
 
-#### 3.3.1 Lint & Unit Test
+#### 3.3.1 Lint Test
 ```yml
-name: AI Lint and Test
+name: AI Lint Test
 
 ## develop 브랜치로의 PR 생성시 CI 실행
 on:
@@ -431,10 +432,6 @@ jobs:
       - name: Run Lint (flake8)
         run: flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
 
-      ## 5. Unit Test
-      - name: Run Unit Tests (pytest)
-        run: pytest tests/unit
-
   ## CI 완료 시 slack 알림      
   notify-slack:
     needs: frontend-ci
@@ -453,9 +450,9 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 ```
 
-#### 3.3.2 Integration Test
+#### 3.3.2 Unit & Integration Test
 ```yml
-name: AI Integration Test
+name: AI Unit and Integration Test
 
 ## release 브랜치로의 PR 생성시 CI 실행
 on:
@@ -488,7 +485,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      ## 통합 테스트 실행
+      ## 4. Unit Test
+      - name: Run Unit Tests (pytest)
+        run: pytest tests/unit
+
+      ## 5. 통합 테스트 실행
       - name: Run Integration Tests (pytest)
         run: pytest tests/integration
 
