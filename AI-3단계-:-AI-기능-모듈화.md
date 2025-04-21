@@ -7,6 +7,8 @@
 - 커피 권장량 추천
 - 커피 성향 추천
 - 게시글 및 채팅 검열
+![AI Service Module Diagram](./ai_module.png)
+
 
 ## 📁 디렉토리 구조
 
