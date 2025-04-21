@@ -1,64 +1,25 @@
 
-## 📊 필요성 (Why)
+## 1. CD 도입 필요성 & 기대효과
 
-### 🔹 평가자 관점
+### 1.1 CD 도입의 이유
+
 - 배포 자동화는 수작업 실수 방지 및 서비스의 일관성 있는 품질 확보에 기여합니다. 
-- GitHub Actions + GCP VM을 활용하여 파일 기반 배포 파이프라인을 구축함으로써, CI 이후 단계를 자동화했습니다.
-- 자동화된 배포 흐름을 통해 DevOps 마인드 및 배포 신뢰성 확보 가능  
-
-### 🔹 실무 관점
 - 커피챗은 지속적인 기능 업데이트와 배포가 필요한 서비스로, 자동 배포는 운영 안정성과 연결됨  
 - 기존 .jar 수동 복사 방식은 비효율적이며 에러 유발 가능성 존재  
 - GitHub Actions로 자동화하여 시간 단축 + 실수 방지 
-- 단일 VM 구조에서 SSH 기반 배포는 구현이 간단하고 관리 용이
 
+### 1.2 기대효과
 
-## ✏️ 브랜치 전략
+## 2. CD 설계 문서
 
-<img width="672" alt="image" src="https://github.com/user-attachments/assets/398fc105-e0b0-4eb3-bb28-5b552c019c89" />
+### 2.1 CD 도구
 
-| 브랜치 이름     | 역할 설명                                           | 트리거 여부 | 수행 단계                             |
-|----------------|------------------------------------------------------|-------------|----------------------------------------|
-| feature/*      | 개별 기능 개발 브랜치                                | ❌          | 미실행                              |
-| develop        | 기능 통합 및 1차 테스트 브랜치                        | ✅           | Lint Test                  |
-| release        | 통합 테스트 및 버전 관리 브랜치                              |  ✅          | Unit Test, Integration Test                      |
-| stage       | QA 브랜치                              | ❌           | STAGE 환경 CD 예정                     |
-| main           | 운영 배포 브랜치                                      | ✅    | PROD 환경 CD     |
-| hotfix/*       | 운영 중 긴급 수정 브랜치                              |   ❌        | Lint Test (`develop` 병합) |
-
-
-## 🛠️ 설계 과제
-
-### 1. CD 도구 선택 및 필요성
-
-- **GitHub Actions** 선택  
+**GitHub Actions** 선택  
   - GitHub와의 자연스러운 통합  
   - SSH, scp 등을 통해 간편하게 원격 배포 자동화 가능  
   - CI와 동일한 환경에서 무리 없이 연결 가능  
 
-
-### 2. CD 파이프라인 설계
-
-#### 2.1 CD 적용 범위 및 방식 결정
-
-
-항목 | 내용
--- | --
-적용 범위 | **운영 환경(prod)** 에만 적용
-방식 | Continuous Delivery 방식 → main 브랜치에 push되면 자동으로 운영 서버에 배포됨
-배포 전략 |  기존 프로세스 종료 후 새로운 .jar 실행 (Blue-Green 미적용)
-롤백 전략 | 이전 .jar 자동 백업 + 스크립트로 복원 가능
-헬스체크 | curl -f http://localhost:8080/health → HTTP 200 확인
-모니터링 도구 | Google Cloud Logging 활용
-
-
-→ 배포 전략 선택 이유: 단일 서버 구조에서 트래픽 분산이 불가능하므로 Blue-Green 구조는 적용 불가, 프로세스를 안전하게 종료하고 새로운 .jar를 실행하는 방식으로 안정적인 교체를 유도하는 방식이 현실적이며 관리가 용이함. 
-
-→ 롤백 전략 선택 이유: 복잡한 오케스트레이션 시스템이 없는 상황에서, 가장 빠르고 안전하게 서비스를 복구할 수 있는 방식. 자동화보다는 명시적 제어가 가능한 수동 대응이 더 신뢰성 있음
-
-
-
-#### 2.2 CD 파이프라인 흐름
+### 2.2 CI 파이프라인 다이어그램
 
 <img width="648" alt="image" src="https://github.com/user-attachments/assets/bc6df4cf-9e0a-46f2-b28f-51cc66feb8f1" />
 
@@ -68,7 +29,7 @@
 
 3. **배포 전 작업**:
 
-3.1. 백업
+- 백업
 
 | 파트          | 백업 대상                                | 백업 방식                                            | 비고                                                             |
 |---------------|-------------------------------------------|--------------------------------------------------------------|------------------------------------------------------------------|
@@ -93,6 +54,38 @@
 
 - 실패 시: 이전 버전 복원 후 재실행
 
+
+### 2.3 브랜치 전략
+
+<img width="672" alt="image" src="https://github.com/user-attachments/assets/398fc105-e0b0-4eb3-bb28-5b552c019c89" />
+
+| 브랜치 이름     | 역할 설명                                           | 트리거 여부 | 수행 단계                             |
+|----------------|------------------------------------------------------|-------------|----------------------------------------|
+| feature/*      | 개별 기능 개발 브랜치                                | ❌          | 미실행                              |
+| develop        | 기능 통합 및 1차 테스트 브랜치                        | ✅           | Lint Test                  |
+| release        | 통합 테스트 및 버전 관리 브랜치                              |  ✅          | Unit Test, Integration Test                      |
+| stage       | QA 브랜치                              | ❌           |  미실행              |
+| main           | 운영 배포 브랜치                                      | ✅    | PROD 환경 CD     |
+| hotfix/*       | 운영 중 긴급 수정 브랜치                              |   ❌        | Lint Test (`develop` 병합) |
+
+
+
+#### 2.4 CD 적용 범위 및 방식 결정
+
+
+항목 | 내용
+-- | --
+적용 범위 | **운영 환경(prod)** 에만 적용
+방식 | Continuous Delivery 방식 → main 브랜치에 push되면 자동으로 운영 서버에 배포됨
+배포 전략 |  기존 프로세스 종료 후 새로운 .jar 실행 (Blue-Green 미적용)
+롤백 전략 | 이전 .jar 자동 백업 + 스크립트로 복원 가능
+헬스체크 | curl -f http://localhost:8080/health → HTTP 200 확인
+모니터링 도구 | Google Cloud Logging 활용
+
+
+→ 배포 전략 선택 이유: 단일 서버 구조에서 트래픽 분산이 불가능하므로 Blue-Green 구조는 적용 불가, 프로세스를 안전하게 종료하고 새로운 .jar를 실행하는 방식으로 안정적인 교체를 유도하는 방식이 현실적이며 관리가 용이함. 
+
+→ 롤백 전략 선택 이유: 복잡한 오케스트레이션 시스템이 없는 상황에서, 가장 빠르고 안전하게 서비스를 복구할 수 있는 방식. 자동화보다는 명시적 제어가 가능한 수동 대응이 더 신뢰성 있음
 
 
 ---
@@ -119,7 +112,6 @@ nohup java -jar app-previous.jar &
 ✅ GCP에선 Cloud Logging Agent 또는 Ops Agent를 설치하면 .jar로 실행된 Spring Boot 로그도 자동 수집
 
 
-
 ---
 
 ### 5. 설정 및 스크립트 명세
@@ -128,10 +120,10 @@ nohup java -jar app-previous.jar &
 
 .github/workflows/cd.yml
 
-#### 🔸 상세 스크립트
+#### 5.1 상세 스크립트
 
 
-### **Frontend** (React)
+### 5.1.1 **Frontend** (React)
 ```yml
 name: Deploy Frontend
 
@@ -249,7 +241,7 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 ```
 
-### **Backend** (Spring Boot)
+### 5.1.2 **Backend** (Spring Boot)
 
 ```yml
 name: Deploy Backend
@@ -367,7 +359,7 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 ```
-### **AI**
+### 5.1.3 **AI**
 
 ```yml
 name: Deploy AI Server
