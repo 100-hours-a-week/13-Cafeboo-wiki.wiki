@@ -156,7 +156,203 @@
 | 5 | `curl localhost:8080/health` 또는 로그 확인으로 정상 여부 확인 |
 
 
-### 3.6 배포 체크리스트
+### 3.6 배포 스크립트 (최초)
+
+#### 3.6.1 Front
+```bash
+#!/bin/bash
+
+# 1. Node.js 설치 (버전 관리 도구 없이 직접 설치)
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+# 2. Git 설치
+sudo apt-get update
+sudo apt-get install -y git
+
+# 3. 프로젝트 클론
+git clone https://github.com/100-hours-a-week/13-Cafeboo-FE
+cd 13-Cafeboo-FE
+
+# 4. 의존성 설치 및 빌드
+npm install
+npm run build
+
+# 5. Nginx 설치 및 설정
+sudo apt-get install -y nginx
+sudo rm -rf /var/www/html/*
+sudo cp -r build/* /var/www/html/
+
+# 6. 방화벽 허용 & 서버 시작
+sudo ufw allow 'Nginx Full'
+sudo systemctl restart nginx
+```
+
+#### 3.6.2 Back
+```bash
+#!/bin/bash
+
+# 1. Java 17 설치
+sudo apt update
+sudo apt install -y openjdk-17-jdk
+
+# 2. Git 설치
+sudo apt install -y git
+
+# 3. Gradle 설치 (필요시)
+sudo apt install -y gradle
+
+# 4. 프로젝트 클론
+git clone https://github.com/100-hours-a-week/13-Cafeboo-BE
+cd 13-Cafeboo-BE
+
+# 5. 빌드
+./gradlew build
+
+# 6. 앱 실행
+nohup java -jar build/libs/*.jar > app.log 2>&1 &
+```
+
+#### 3.6.3 AI
+```bash
+#!/bin/bash
+
+# 1. Python 설치
+sudo apt update
+sudo apt install -y python3 python3-pip python3-venv git
+
+# 2. 프로젝트 클론
+git clone https://github.com/100-hours-a-week/13-Cafeboo-AI
+cd 13-Cafeboo-AI
+
+# 3. 가상환경 세팅
+python3 -m venv venv
+source venv/bin/activate
+
+# 4. 의존성 설치
+pip install -r requirements.txt
+
+# 5. 실행
+nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
+```
+
+#### 3.6.4 DB
+```bash
+#!/bin/bash
+
+# 1. MySQL 설치
+sudo apt update
+sudo apt install -y mysql-server
+
+# 2. MySQL 보안 설정
+sudo mysql_secure_installation
+
+# 3. DB 및 사용자 생성(비밀번호는 실제로는 환경변수 또는 secrets로)
+sudo mysql -u root <<EOF
+CREATE DATABASE cafeboo_db DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'cafeboo'@'%' IDENTIFIED BY 'cafeboo_pass';
+GRANT ALL PRIVILEGES ON cafeboo_db.* TO 'cafeboo'@'%';
+FLUSH PRIVILEGES;
+EOF
+```
+
+### 3.7 배포 스크립트 (배포)
+
+#### 3.7.1 Front
+```bash
+#!/bin/bash
+
+# 1. 서버 접속
+ssh USER@REACT_SERVER_IP
+
+# 2. 프로젝트 디렉토리로 이동
+cd /home/USER/13-Cafeboo-FE
+
+# 3. Git 최신 코드 가져오기
+git pull origin main
+
+# 4. 의존성 설치
+npm install
+
+# 5. 빌드
+npm run build
+
+# 6. 빌드된 파일을 Nginx 또는 Apache의 루트 디렉토리로 복사
+cp -r build/* /var/www/html/
+
+# 7. 웹 서버 재시작
+sudo systemctl restart nginx
+```
+
+#### 3.7.2 Back
+```bash
+#!/bin/bash
+
+# 1. 서버 접속
+ssh USER@SPRING_SERVER_IP
+
+# 2. 프로젝트 디렉토리로 이동
+cd /home/USER/13-Cafeboo-BE
+
+# 3. Git 최신 코드 가져오기
+git pull origin main
+
+# 4. 빌드
+./gradlew build
+
+# 5. 실행 중인 애플리케이션 종료
+pkill -f 'java -jar'
+
+# 6. 새로운 JAR 파일 실행
+nohup java -jar build/libs/cafeboo-backend-0.0.1-SNAPSHOT.jar > app.log 2>&1 &
+```
+
+#### 3.7.3 AI
+```bash
+#!/bin/bash
+
+# 1. 서버 접속
+ssh USER@FASTAPI_SERVER_IP
+
+# 2. 프로젝트 디렉토리로 이동
+cd /home/USER/13-Cafeboo-AI
+
+# 3. Git 최신 코드 가져오기
+git pull origin main
+
+# 4. 가상 환경 활성화
+source venv/bin/activate
+
+# 5. 의존성 설치
+pip install -r requirements.txt
+
+# 6. 실행 중인 애플리케이션 종료
+pkill -f 'uvicorn'
+
+# 7. FastAPI 애플리케이션 실행
+nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
+```
+
+#### 3.7.4 DB
+```bash
+#!/bin/bash
+
+# 1. 서버 접속
+ssh USER@MYSQL_SERVER_IP
+
+# 2. MySQL 서비스 상태 확인
+sudo systemctl status mysql
+
+# 3. 데이터베이스 백업
+mysqldump -u root -pYOUR_PASSWORD cafeboo_db > backup_$(date +%F).sql
+
+# 4. 데이터베이스 복원 (필요 시)
+mysql -u root -pYOUR_PASSWORD cafeboo_db < backup_file.sql
+
+# 5. MySQL 서비스 재시작
+sudo systemctl restart mysql
+```
+### 3.8 배포 체크리스트
 
 단계 | 항목 | 설명 | 담당자
 -- | -- | -- | --
