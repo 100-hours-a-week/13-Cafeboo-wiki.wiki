@@ -1,102 +1,82 @@
-# ☕ AI 서비스 모듈화 설계 문서
-
-## 🧩 개요
-
+# ☕ AI 서비스 모듈화 설계 
 본 서비스는 다음과 같은 AI 기능을 제공하며, 각 기능을 **모듈화**하여 관리하고, FastAPI 서버를 통해 통합 제공합니다.
 
-- 커피 권장량 추천
-- 커피 성향 추천
-- 게시글 및 채팅 검열
+## 제공 기능
+1. **유저 하루 최대 카페인 복용량 계산**
+2. **실시간 커피 권장**
+3. **사용자 입력 검열**
+4. **일주일 카페인 리포트 생성**
+5. **커피 추천**
 
 
-![AI Service Module Diagram](https://github.com/100-hours-a-week/13-Cafeboo-wiki/blob/main/ai_module.png)
-
-
-## 📁 디렉토리 구조
+## 디렉토리 구조 예시
 
 ```
 ai_service/
-├── main.py                      # FastAPI 앱 실행
+├── main.py                      # FastAPI 진입점
 ├── models/
-│   ├── __init__.py
-│   ├── caffeine_recommender/    # 커피 권장량 추천
-│   │   ├── model.py
-│   │   ├── logic.py
-│   │   └── api.py
-│   ├── coffee_preference/       # 커피 성향 추천
-│   │   ├── model.py
-│   │   ├── logic.py
-│   │   └── api.py
-│   └── content_moderator/       # 게시글/채팅 검열
-│       ├── model.py
-│       ├── logic.py
-│       └── api.py
+│   ├── caffeine_limit/          # 유저 하루 최대 카페인 복용량 계산 모듈
+│   │   ├── model.py             # Rule 기반 또는 ML 모델 로딩
+│   │   ├── logic.py             # 입력 데이터를 처리하여 카페인 한계량 계산 로직
+│   │   └── api.py               # /internal/ai/predict_limit API 엔드포인트 정의
+│   │
+│   ├── real_time_coffee/        # 실시간 커피 권장 모듈
+│   │   ├── model.py             # 실시간 추천에 필요한 ML 모델 로딩
+│   │   ├── logic.py             # 입력 데이터 기반 커피 추천 로직
+│   │   └── api.py               # /ai/recommend_coffee 실시간 추천 API 엔드포인트
+│   │
+│   ├── input_moderation/        # 사용자 입력 검열 모듈
+│   │   ├── model.py             # NLP 기반 검열(욕설, 부적절 표현 탐지 등)
+│   │   ├── logic.py             # 문장 분석 및 검열 여부 판단 로직
+│   │   └── api.py               # /ai/moderate_input API 엔드포인트
+│   │
+│   ├── weekly_caffeine_report/  # 일주일 카페인 리포트 생성 모듈
+│   │   ├── report_generator.py  # 주간 데이터를 취합 및 리포트 생성 로직
+│   │   ├── logic.py             # 리포트 포맷팅 및 요약 기능
+│   │   └── api.py               # /ai/weekly_report API 엔드포인트
+│   │
+│   └── coffee_recommendation/   # 커피 추천 모듈
+│       ├── model.py             # 추천용 ML 모델(예: Collaborative Filtering, Ranker)
+│       ├── logic.py             # 유저 데이터를 기반으로 커피 추천 로직
+│       └── api.py               # /ai/coffee_recommendation API 엔드포인트
+│
 ├── utils/
-│   ├── logger.py
-│   └── common.py
-├── requirements.txt
-└── Dockerfile
+│   ├── common.py                # 공통 유틸리티 함수
+│   └── logger.py                # 로깅 관련 설정
+│
+├── requirements.txt             # 의존성 관리
+└── Dockerfile                   # 컨테이너 배포 스크립트
 ```
 
 ---
 
-## 🧠 기능별 모듈 설명
-
-### ✅ [1] 커피 권장량 추천 모듈 (`models/caffeine_recommender`)
-
-| 파일 | 설명 |
-|------|------|
-| `model.py` | ML 모델 로딩 (예: XGBoost) |
-| `logic.py` | 사용자 입력 기반 권장량 산출 |
-| `api.py` | `/recommend/caffeine` API 정의 |
-
----
-
-### ✅ [2] 커피 성향 추천 모듈 (`models/coffee_preference`)
-
-| 파일 | 설명 |
-|------|------|
-| `model.py` | 커피 추천 모델 (예: LightGBM Ranker) |
-| `logic.py` | flavor profile 기반 추천 |
-| `api.py` | `/recommend/coffee` API 정의 |
-
----
-
-### ✅ [3] 콘텐츠 검열 모듈 (`models/content_moderator`)
-
-| 파일 | 설명 |
-|------|------|
-| `model.py` | BERT 등 NLP 모델 로딩 |
-| `logic.py` | 욕설 필터링, 위험도 판단 |
-| `api.py` | `/moderate/text` API 정의 |
-
----
-
-## 🚀 FastAPI 통합 서버 (`main.py`)
+## 통합 FastAPI 서버 (main.py)
 
 ```python
 from fastapi import FastAPI
-from models.caffeine_recommender.api import router as caffeine_router
-from models.coffee_preference.api import router as preference_router
-from models.content_moderator.api import router as moderation_router
+from models.caffeine_limit.api import router as limit_router
+from models.real_time_coffee.api import router as realtime_router
+from models.input_moderation.api import router as moderation_router
+from models.weekly_caffeine_report.api import router as report_router
+from models.coffee_recommendation.api import router as recommendation_router
 
 app = FastAPI()
 
-app.include_router(caffeine_router, prefix="/recommend/caffeine")
-app.include_router(preference_router, prefix="/recommend/coffee")
-app.include_router(moderation_router, prefix="/moderate/text")
+# 유저 하루 최대 카페인 복용량 계산 API
+app.include_router(limit_router, prefix="/internal/ai/predict_limit")
+# 실시간 커피 권장 API
+app.include_router(realtime_router, prefix="/ai/recommend_coffee")
+# 사용자 입력 검열 API
+app.include_router(moderation_router, prefix="/ai/moderate_input")
+# 일주일 카페인 리포트 생성 API
+app.include_router(report_router, prefix="/ai/weekly_report")
+# 커피 추천 API
+app.include_router(recommendation_router, prefix="/ai/coffee_recommendation")
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
 ```
-
----
-
-## 🧱 모듈화 장점
-
-| 항목 | 장점 |
-|------|------|
-| 독립 개발 | 기능별 분리 개발 가능 |
-| 재사용성 | 다른 앱에서도 모듈 단독 사용 가능 |
-| 테스트 용이 | 유닛 테스트/디버깅 쉬움 |
-| 배포 유연성 | 컨테이너로 독립 배포 가능 |
 
 ---
 
