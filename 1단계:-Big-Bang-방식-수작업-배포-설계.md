@@ -267,19 +267,23 @@ ssh USER@REACT_SERVER_IP
 # 2. 프로젝트 디렉토리로 이동
 cd /home/USER/13-Cafeboo-FE
 
-# 3. Git 최신 코드 가져오기
+# 3. 기존 배포 파일 백업
+sudo mkdir -p /var/www/html_backup
+sudo cp -r /var/www/html /var/www/html_backup/html_$(date +%F-%T)
+
+# 4. Git 최신 코드 가져오기
 git pull origin main
 
-# 4. 의존성 설치
+# 5. 의존성 설치
 npm install
 
-# 5. 빌드
+# 6. 빌드
 npm run build
 
-# 6. 빌드된 파일을 Nginx 또는 Apache의 루트 디렉토리로 복사
+# 7. 빌드된 파일을 Nginx 또는 Apache의 루트 디렉토리로 복사
 cp -r build/* /var/www/html/
 
-# 7. 웹 서버 재시작
+# 8. 웹 서버 재시작
 sudo systemctl restart nginx
 ```
 
@@ -293,16 +297,20 @@ ssh USER@SPRING_SERVER_IP
 # 2. 프로젝트 디렉토리로 이동
 cd /home/USER/13-Cafeboo-BE
 
-# 3. Git 최신 코드 가져오기
+# 3. 기존 JAR 백업
+mkdir -p backup
+cp build/libs/*.jar backup/cafeboo-backend_$(date +%F-%T).jar
+
+# 4. Git 최신 코드 가져오기
 git pull origin main
 
-# 4. 빌드
+# 5. 빌드
 ./gradlew build
 
-# 5. 실행 중인 애플리케이션 종료
+# 6. 실행 중인 애플리케이션 종료
 pkill -f 'java -jar'
 
-# 6. 새로운 JAR 파일 실행
+# 7. 새로운 JAR 파일 실행
 nohup java -jar build/libs/cafeboo-backend-0.0.1-SNAPSHOT.jar > app.log 2>&1 &
 ```
 
@@ -316,19 +324,23 @@ ssh USER@FASTAPI_SERVER_IP
 # 2. 프로젝트 디렉토리로 이동
 cd /home/USER/13-Cafeboo-AI
 
-# 3. Git 최신 코드 가져오기
+# 3. 기존 코드 백업
+mkdir -p backups
+cp -r . backups/backup_$(date +%F-%T)
+
+# 4. Git 최신 코드 가져오기
 git pull origin main
 
-# 4. 가상 환경 활성화
+# 5. 가상 환경 활성화
 source venv/bin/activate
 
-# 5. 의존성 설치
+# 6. 의존성 설치
 pip install -r requirements.txt
 
-# 6. 실행 중인 애플리케이션 종료
+# 7. 실행 중인 애플리케이션 종료
 pkill -f 'uvicorn'
 
-# 7. FastAPI 애플리케이션 실행
+# 8. FastAPI 애플리케이션 실행
 nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
 ```
 
@@ -345,13 +357,88 @@ sudo systemctl status mysql
 # 3. 데이터베이스 백업
 mysqldump -u root -pYOUR_PASSWORD cafeboo_db > backup_$(date +%F).sql
 
-# 4. 데이터베이스 복원 (필요 시)
-mysql -u root -pYOUR_PASSWORD cafeboo_db < backup_file.sql
-
-# 5. MySQL 서비스 재시작
+# 4. MySQL 서비스 재시작
 sudo systemctl restart mysql
 ```
-### 3.8 배포 체크리스트
+
+### 3.8 수동 롤백
+
+| 서버 유형 | 복원 방식 | 롤백 대상 경로 예시 | 주의 사항 |
+|-----------|-----------|---------------------|------------|
+| **React (Frontend)** | 정적 파일 복사 | `/var/www/html_backup/html_YYYY-MM-DD-HH:MM:SS/` → `/var/www/html/` | Nginx 재시작 필수 |
+| **Spring Boot (Backend)** | 이전 JAR 교체 실행 | `/home/USER/13-Cafeboo-BE/backup/cafeboo-backend_*.jar` | `nohup`으로 백그라운드 실행 후 로그 확인 필요 |
+| **FastAPI (AI Server)** | 전체 프로젝트 디렉토리 복사 | `/home/USER/13-Cafeboo-AI/backups/backup_YYYY-MM-DD-HH:MM:SS/` → 현재 프로젝트 디렉토리 | 현재 디렉토리 완전 삭제 후 복사, `venv` 주의 |
+| **MySQL (DB)** | SQL 덤프 파일 복원 | `~/db_backups/cafeboo_db_YYYY-MM-DD-HH:MM:SS.sql` | 기존 데이터 덮어씀, `root` 비밀번호 필요 |
+
+
+#### 3.8.1 Front
+
+```bash
+#!/bin/bash
+
+# 1. 이전 빌드 백업 디렉토리 선택
+ROLLBACK_DIR="/var/www/html_backup/html_2024-04-21-15:30:00"
+
+# 2. 현재 빌드 파일 제거
+sudo rm -rf /var/www/html/*
+
+# 3. 이전 버전 복원
+sudo cp -r $ROLLBACK_DIR/* /var/www/html/
+
+# 4. Nginx 재시작
+sudo systemctl restart nginx
+```
+#### 3.8.2 Back
+
+```bash
+#!/bin/bash
+
+# 1. 실행 중인 앱 종료
+pkill -f 'java -jar'
+
+# 2. 롤백할 JAR 선택
+cd /home/USER/13-Cafeboo-BE/backup
+JAR_NAME="cafeboo-backend_2024-04-21-15:30:00.jar"
+
+# 3. 복구 실행
+nohup java -jar $JAR_NAME > rollback.log 2>&1 &
+```
+#### 3.8.3 AI
+
+```bash
+#!/bin/bash
+
+# 1. 실행 중인 서버 종료
+pkill -f 'uvicorn'
+
+# 2. 롤백할 백업 디렉토리 선택
+ROLLBACK_DIR="backups/backup_2024-04-21-15:30:00"
+
+# 3. 현재 프로젝트 디렉토리 제거 (주의!)
+rm -rf ./*
+
+# 4. 백업 복원
+cp -r $ROLLBACK_DIR/* .
+
+# 5. 가상환경 활성화 및 재실행
+source venv/bin/activate
+nohup uvicorn main:app --host 0.0.0.0 --port 8000 > rollback.log 2>&1 &
+```
+#### 3.8.4 DB
+
+```bash
+#!/bin/bash
+
+# 1. 복원할 SQL 백업 선택
+ROLLBACK_SQL="~/db_backups/cafeboo_db_2024-04-21-15:30:00.sql"
+
+# 2. 복원 실행
+mysql -u root -pYOUR_PASSWORD cafeboo_db < $ROLLBACK_SQL
+
+# 3. MySQL 재시작
+sudo systemctl restart mysql
+```
+### 3.9 배포 체크리스트
 
 단계 | 항목 | 설명 | 담당자
 -- | -- | -- | --
