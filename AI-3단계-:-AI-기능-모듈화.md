@@ -7,7 +7,9 @@
 - 커피 권장량 추천
 - 커피 성향 추천
 - 게시글 및 채팅 검열
-![AI Service Module Diagram](./ai_module.png)
+
+
+![AI Service Module Diagram](https://github.com/100-hours-a-week/13-Cafeboo-wiki/blob/main/ai_module.png)
 
 
 ## 📁 디렉토리 구조
