@@ -143,7 +143,7 @@ jobs:
         with:
           payload: |
             {
-              "text": "🛠️ Frontend Lint & Unit Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
+              "text": "🛠️ Frontend Lint Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
@@ -283,7 +283,7 @@ jobs:
 
 ```
 
-#### 3.2.2 Integration Test
+#### 3.2.2 Unit & Integration Test
 ```yml
 name: Backend Unit and Integration Test
 
@@ -444,7 +444,7 @@ jobs:
         with:
           payload: |
             {
-              "text": "🛠️ AI Lint & Unit Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
+              "text": "🛠️ AI Lint Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
@@ -505,7 +505,7 @@ jobs:
         with:
           payload: |
             {
-              "text": "🛠️ AI Integration Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
+              "text": "🛠️ AI Unit & Integration Test Workflow - ${{ job.status }}\nRepo: ${{ github.repository }}\nBranch: ${{ github.head_ref || github.ref_name }}\nTrigger: ${{ github.event_name }}\nAuthor: ${{ github.actor }}\nURL: ${{ github.event.pull_request.html_url || github.server_url + '/' + github.repository }}"
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
