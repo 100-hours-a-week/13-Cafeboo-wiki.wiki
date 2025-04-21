@@ -8,6 +8,8 @@
 - 커피 성향 추천
 - 게시글 및 채팅 검열
 
+![fccab909-c20b-498e-ad9d-b2e327cc4ca8](https://github.com/user-attachments/assets/dff45708-a84a-4c2d-8c71-67cbdde2dd42)
+
 ---
 
 ## 📁 디렉토리 구조
