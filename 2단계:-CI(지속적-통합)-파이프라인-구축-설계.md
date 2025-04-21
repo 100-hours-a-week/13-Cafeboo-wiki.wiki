@@ -61,7 +61,8 @@ MVP 단계에서는 빠른 배포와 피드백 수렴을 위해 **Big Bang 방�
 
 ### 2.2 CI 파이프라인 다이어그램
 
-<img width="613" alt="image" src="https://github.com/user-attachments/assets/3d54f1b9-20c2-4793-a8b8-697191ac7f7e" />
+<img width="812" alt="image" src="https://github.com/user-attachments/assets/8e5e9fa5-67ee-4d65-89f8-5b695d4a0c0d" />
+
 
 | 단계 구분          | 설명                                                                 | 적용 서비스   | 실행 조건 (브랜치)       |
 |-------------------|----------------------------------------------------------------------|----------------|--------------------------|
@@ -69,7 +70,7 @@ MVP 단계에서는 빠른 배포와 피드백 수렴을 위해 **Big Bang 방�
 | 2. 환경 세팅       | 언어 및 런타임 환경 설정 (Node.js / JDK / Python)                     | 전체           | 모든 단계에 공통 적용     |
 | 3. Dependency 설치 | 각 언어별 의존성 설치 (npm ci, pip install, gradle 등)                | 전체           | 모든 단계에 공통 적용     |
 | 4. Lint Test       | 코드 스타일 및 정적 분석 (ESLint, Checkstyle, flake8 등)               | 프론트, 백엔드, AI | `develop` 브랜치 PR 시    |
-| 5. Unit Test       | 단위 테스트 실행 (Jest, JUnit, pytest 등)                             | 프론트, 백엔드, AI | `develop` 브랜치 PR 시    |
+| 5. Unit Test       | 단위 테스트 실행 (Jest, JUnit, pytest 등)                             | 프론트, 백엔드, AI | `release` 브랜치 PR 시    |
 | 6. Integration Test| 서비스 통합 테스트 (Jest, Gradle Task, Pytest 등)                     | 프론트, 백엔드, AI | `release` 브랜치 PR 시    |
 | 7. Slack 알림      | 테스트 및 빌드 결과를 Slack으로 전송하여 실시간 피드백 제공             | 프론트, 백엔드, AI  | 모든 브랜치, 항상(`always()`) |
 
