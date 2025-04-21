@@ -8,8 +8,9 @@
 - 커피 성향 추천
 - 게시글 및 채팅 검열
 
-![fccab909-c20b-498e-ad9d-b2e327cc4ca8](https://github.com/user-attachments/assets/dff45708-a84a-4c2d-8c71-67cbdde2dd42)
 
+아래는 커피 추천, 채팅, 콘텐츠 검열 기능을 모듈화한 AI 서비스의 구조를 나타낸 간단한 다이어그램입니다.
+![AI Service Module Diagram](./A_2D_digital_diagram_in_the_image_illustrates_a_mo.png)
 ---
 
 ## 📁 디렉토리 구조
