@@ -1,4 +1,4 @@
-[ 단계 1 API 설계 (https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/%EB%8B%A8%EA%B3%84-1-API-%EC%84%A4%EA%B3%84-(1%EC%B0%A8%EC%BB%A8%ED%8E%8C-%EC%88%98%EC%A0%95)]
+[ 단계 1 API 설계](https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/%EB%8B%A8%EA%B3%84-1-API-%EC%84%A4%EA%B3%84-(1%EC%B0%A8%EC%BB%A8%ED%8E%8C-%EC%88%98%EC%A0%95)
 <br>
 [[ 단계 2 모델 추론 성능 최적화 초안 ]]
 <br>
