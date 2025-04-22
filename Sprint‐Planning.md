@@ -123,17 +123,17 @@
 | 1        | 2        | CD 파이프라인 구축 설계                             |
 | 2        | 1        | Docker 컨테이너 환경 설계                          |
 | 2        | 1        | Kubeadm 오케스트레이션 설계                 |
-| 2        | 1        | Kubernetes(AWS ECS or EKS)기반 배포 자동화 설계                                |
+| 2        | 1        | Kubernetes(AWS ECS or EKS)기반 배포 자동화 설계   |                          
 | 2        | 2        | GCP 내 통합서버 + AI 서버 구축                     |
-| 2        | 1        | Cloud Monitoring 및 Cloud Logging 모니터링 설계                     |
-| 3        | 2        |                  |
-| 3        | 1        |                                    |
-| 5        | 1        |                                    |
-| 5        | 2        | ArgoCD + Git 연동하여 배포 구조 구축                |
-| 5        | 2        | ConfigMap, Secret 등 애플리케이션 설정 분리          |
-| 6        | 1        | 로그 수집 구조 설계                                 |
-| 6        | 1        | 기본 노드/파드/리소스 메트릭 수집 설정               |
-| 6        | 2        | AlertManager 설정 (Slack 연동 포함)                 |
+| 2        | 1        | Cloud Monitoring 및 Cloud Logging 모니터링 설계   |
+| 3        | 2        | GitHub Actions 구성                 |
+| 3        | 1        | CI 파이프라인 구축                                   |
+| 3        | 1        | 로그 수집 구조 설계                                  |
+| 4        | 2        | 도커                |
+| 5        | 2        |           |
+| 6        | 1        |                                 |
+| 6        | 1        |               |
+| 6        | 2        | Slack 연동                 |
 | 6        | 2        | WebSocket 서버 별도 서비스로 분리                    |
 | 6        | 2        | 채팅 서버용 Helm chart 작성 및 환경별 values 구성   |
 | 6        | 3        | Kafka topic, Redis channel naming 설계 표준 정의     |
@@ -151,14 +151,14 @@
 | 1        | 2        | CD 파이프라인 구축 설계                             |
 | 2        | 1        | Docker 컨테이너 환경 설계                          |
 | 2        | 1        | Kubeadm 오케스트레이션 설계                 |
-| 2        | 1        | Kubernetes(AWS ECS or EKS)기반 배포 자동화 설계                                |
+| 2        | 1        | Kubernetes(AWS ECS or EKS)기반 배포 자동화 설계   |                             
 | 2        | 2        | GCP 내 통합서버 + AI 서버 구축                     |
 | 2        | 2        | 서버 간 통신 테스트 및 에러 대응                     |
 | 2        | 2        | Git 연동 및 CI 초기 구성                            |
-| 3        | 1        | k8s 아키텍처 설계                                   |
-| 3        | 1        | EKS 클러스터, Node Group 생성                       |
-| 3        | 2        | IAM, OIDC Provider, 보안그룹 설정                    |
-| 3        | 1        | 로그 수집 구조 설계                                 |
+| 3        | 1        | GitHub Actions 구성                                   |
+| 3        | 1        | CD 파이프라인 작성                      |
+| 3        | 2        | 테스트 전략 설계                    |
+| 3        | 1        |                                  |
 | 6        | 1        | kube-prometheus-stack Helm chart 설치               |
 | 6        | 2        | Grafana 대시보드 템플릿 구성 (CPU, 메모리, 에러율) |
 | 6        | 2        | Redis, Kafka 클러스터 구축 및 Helm chart 구성        |
