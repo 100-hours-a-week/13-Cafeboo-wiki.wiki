@@ -14,7 +14,7 @@
 ## 🧩 플로우 차트 구성
 
 ### 1. 플로우 차트 기호 설명
-![Image](https://github.com/user-attachments/assets/7688956d-79cd-467c-b6b6-d4fa9ed544e3)
+<img src="https://github.com/user-attachments/assets/7688956d-79cd-467c-b6b6-d4fa9ed544e3" width="400"/>
 <br>
 
 ### 2. 플로우 차트 작성 기준
@@ -23,6 +23,14 @@
 - 유저 플로우 차트는 **왼쪽에서 오른쪽**으로 흐름을 도식화하여 표현했습니다.
 - 바텀시트 중 **사용자와의 인터렉션**이 중요한 카페인 등록 바텀시트는 세부적으로 정의하여 추가했습니다.
 
+<br>
+
+## 🔗 유저 플로우 차트 링크
+---
+
+[[🌐 플로우 차트 보러가기](https://app.diagrams.net/#G1lcFsXoIKh2LLPK7GNB_kZNQPtXb8bDGn#%7B%22pageId%22%3A%22BU3m2oodDP-CAAJ4mGWf%22%7D)]
+
+---
 <br>
 
 ## 📌 주요 기능별 설명
@@ -74,7 +82,7 @@
 
 ### 7. 마이 페이지
 
-![Image](https://github.com/user-attachments/assets/04b1375c-9d48-4e25-be5f-087f0033f5f
+![Image](https://github.com/user-attachments/assets/04b1375c-9d48-4e25-be5f-087f0033f5fe)
 
 - 내 정보 확인/수정/알림 설정/로그아웃/회원 탈퇴 기능을 포함합니다.
 - 로그아웃/회원 탈퇴 시 다시 로그인 전으로 돌아갑니다.
