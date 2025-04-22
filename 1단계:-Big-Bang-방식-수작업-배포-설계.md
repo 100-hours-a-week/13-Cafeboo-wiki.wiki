@@ -49,7 +49,8 @@
 ## 2. 시스템 구성도
 
 ### 2.1 수작업 배포 아키텍처 다이어그램
-<img width="491" alt="image" src="https://github.com/user-attachments/assets/557c7c73-069d-4c9a-a01e-1b9369c2c4cf" />
+
+<img width="646" alt="스크린샷 2025-04-22 오후 8 42 21" src="https://github.com/user-attachments/assets/60f96bdf-912d-477b-968a-87b34beb93a5" />
 
 ### 2.2 서버 내부 구성도
 
