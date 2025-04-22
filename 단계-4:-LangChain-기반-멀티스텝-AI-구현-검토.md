@@ -33,3 +33,40 @@
 | 외부 리소스 (선택) | EFSA 문서 등 | 지식 소스 | 벡터화된 문서의 실제 출처 |
 
 
+### 프롬프터 구성 일부 
+```python
+from langchain.prompts import PromptTemplate
+from langchain.chains import LLMChain
+
+
+template = """
+당신은 카페인 건강 코치입니다. 아래 정보를 바탕으로 리포트를 작성해주세요.
+
+[사용자 정보]
+- 평균 섭취량: {avg_caffeine}mg
+- 하루 권장 섭취량: {recommended_limit}mg
+- 수면 질: {sleep_quality}
+- 늦은 밤 섭취일 수: {late_night_days}
+- 수면 전 100mg 초과일 수: {over_100mg_days}
+
+[작성 조건]
+- 문장 수 5개 이내, 반복 표현 금지, 마지막은 다음 주 조언 포함
+리포트를 작성해주세요:
+"""
+
+prompt = PromptTemplate.from_template(template)
+
+chain = LLMChain(llm=your_llm, prompt=prompt)
+
+result = chain.run({
+    "avg_caffeine": 170,
+    "recommended_limit": 300,
+    "sleep_quality": "bad",
+    "late_night_days": 4,
+    "over_100mg_days": 3
+})
+
+print(result)
+
+```
+
