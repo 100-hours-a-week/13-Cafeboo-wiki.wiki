@@ -31,16 +31,14 @@
 프로젝트 주요 기능대로 영역을 나눠 각 흐름을 설명합니다.
 
 ### 1. 로그인
-
-![Image](https://github.com/user-attachments/assets/c6da6df1-9df8-406b-a719-61c8835af7e6)
+<img src="https://github.com/user-attachments/assets/c6da6df1-9df8-406b-a719-61c8835af7e6" width="500"/>
 
 - 회원가입/소셜 로그인/일반 로그인 기능을 포함합니다.
 - 서비스를 처음 실행했을 때 가장 먼저 이전 로그인 여부를 체크합니다.
 <br>
 
 ### 2. 메인(홈 화면)
-
-![Image](https://github.com/user-attachments/assets/5d4b77e6-182d-48a3-a5d2-d19ecbe7922d)
+<img src="https://github.com/user-attachments/assets/5d4b77e6-182d-48a3-a5d2-d19ecbe7922d" width="500"/>
 
 - 수면 피드백/카페인 등록/GNB 메뉴 선택 기능을 포함합니다.
 - 카페인 등록 버튼을 누르면 카페인 등록 바텀시트가 열립니다.
