@@ -9,7 +9,7 @@
 ## 플로우 차트 구성
 
 ### 1. 플로우 차트 기호 설명
-<img src="https://github.com/user-attachments/assets/7688956d-79cd-467c-b6b6-d4fa9ed544e3" width="500"/>
+<img src="https://github.com/user-attachments/assets/3401d69f-08c9-4a66-b545-50263bcd15b1" width="500"/>
 <br>
 
 ### 2. 플로우 차트 작성 기준
@@ -32,7 +32,7 @@
 
 ### 1. 로그인
 
-<img src="https://github.com/user-attachments/assets/b16f67ed-4aea-480c-94b8-cb1acc0ab2ee" width="500"/>
+![Image](https://github.com/user-attachments/assets/c6da6df1-9df8-406b-a719-61c8835af7e6)
 
 - 회원가입/소셜 로그인/일반 로그인 기능을 포함합니다.
 - 서비스를 처음 실행했을 때 가장 먼저 이전 로그인 여부를 체크합니다.
@@ -40,7 +40,7 @@
 
 ### 2. 메인(홈 화면)
 
-<img src="https://github.com/user-attachments/assets/420f082b-62a3-491f-ba02-12c7edd65180" width="500"/>
+![Image](https://github.com/user-attachments/assets/5d4b77e6-182d-48a3-a5d2-d19ecbe7922d)
 
 - 수면 피드백/카페인 등록/GNB 메뉴 선택 기능을 포함합니다.
 - 카페인 등록 버튼을 누르면 카페인 등록 바텀시트가 열립니다.
@@ -49,21 +49,21 @@
 
 ### 3. 카페인 히스토리
 
-![Image](https://github.com/user-attachments/assets/70a371b5-1a77-414f-aed2-8e01cce528cf)
+![Image](https://github.com/user-attachments/assets/b29842cd-09b3-414a-9968-a86f277b92d6)
 
 - 카페인 등록/ 카페인 다이어리/카페인 리포트/카페인 기록 수정 기능을 포함합니다.
 <br>
 
 ### 4. 카페인 등록, 음료 수정, 카페인 수정 바텀시트
 
-![Image](https://github.com/user-attachments/assets/fd76fd02-f779-416f-987d-a69f7278fe6b)
+![Image](https://github.com/user-attachments/assets/922b4806-b847-4cba-a2c2-63099cd0f451)
 
 - 카페인을 등록할 때 열리는 바텀시트에서 사용자 흐름을 따로 작성해서 필요한 곳에 사용하도록 했습니다.
 <br>
 
 ### 5. 커피챗
 
-![Image](https://github.com/user-attachments/assets/14c03489-25f9-4f89-bf21-5f7a76236c6f)
+![Image](https://github.com/user-attachments/assets/787a4eb7-59e3-48dd-952e-eba734ee8a2c)
 
 - 커피챗 생성/커피챗 참여/채팅/후기 작성 기능을 포함합니다.
 - 커피챗 생성은 어떤 탭 메뉴이든 상관없이 버튼 클릭으로 가능합니다.
@@ -72,7 +72,7 @@
 
 ### 6. 챌린지
 
-![Image](https://github.com/user-attachments/assets/b83c9610-c5bd-49b6-8286-a30afc525c95)
+![Image](https://github.com/user-attachments/assets/31e5e8e5-9566-4e65-8fc1-1b3bb28396ca)
 
 - 챌린지 생성/참여/검색/댓글 기능을 포함합니다.
 - 챌린지 생성은 어떤 탭 메뉴이든 상관없이 버튼 클릭으로 가능합니다.
@@ -81,7 +81,7 @@
 
 ### 7. 마이 페이지
 
-![Image](https://github.com/user-attachments/assets/04b1375c-9d48-4e25-be5f-087f0033f5fe)
+![Image](https://github.com/user-attachments/assets/996961dd-8780-448d-b315-b3130f18130d)
 
 - 내 정보 확인/수정/알림 설정/로그아웃/회원 탈퇴 기능을 포함합니다.
 - 로그아웃/회원 탈퇴 시 다시 로그인 전으로 돌아갑니다.
