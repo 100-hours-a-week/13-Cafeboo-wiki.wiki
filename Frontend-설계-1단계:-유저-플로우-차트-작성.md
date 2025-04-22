@@ -1,23 +1,21 @@
 # ☕️ CafeBoo: 유저 플로우 차트 작성
+---
+
+[📄 노션으로 자세한 설명보기](https://quill-unicorn-b73.notion.site/Frontend-2-1d91411c5f55809e8c27d49a6a1a841b?pvs=4)
+
+---
 
 ## 🎯 목적
 
 사용자가 서비스를 사용하는 흐름을 시각적으로 설명하며, 각 화면/단계에서 어떤 행동을 하게 되는 지를 정리합니다.
 
+<br>
+
 ## 🧩 플로우 차트 구성
 
 ### 1. 플로우 차트 기호 설명
-
-![image.png](attachment:75aaf49b-0572-4542-9908-db7aba03fdd8:image.png)
-
-- **시작**: 프로세스의 시작을 나타냅니다.
-- **페이지**: 화면을 의미하는 페이지를 나타냅니다. (화면 설계서를 기준으로 작성됨)
-- **프로세스**: 사용자가 하는 액션이나 필요한 정보 및 모달을 표시합니다.
-- **공통 프로세스**: 중복되는 흐름을 나타내며, 필요한 곳에 재사용됩니다.
-- **화살표**: 동작의 흐름을 나타냅니다.
-- **입력**: 사용자가 입력하는 데이터를 의미합니다.
-- **데이터**: 화면에 표시하기 위해 서버나 DB에서 받아오는 데이터를 의미합니다.
-- **분기**: 사용자의 판단에 따라 흐름이 나누어지는 분기점을 나타냅니다.
+![Image](https://github.com/user-attachments/assets/7688956d-79cd-467c-b6b6-d4fa9ed544e3)
+<br>
 
 ### 2. 플로우 차트 작성 기준
 
@@ -25,20 +23,22 @@
 - 유저 플로우 차트는 **왼쪽에서 오른쪽**으로 흐름을 도식화하여 표현했습니다.
 - 바텀시트 중 **사용자와의 인터렉션**이 중요한 카페인 등록 바텀시트는 세부적으로 정의하여 추가했습니다.
 
+<br>
+
 ## 📌 주요 기능별 설명
 
 프로젝트 주요 기능대로 영역을 나눠 각 흐름을 설명합니다.
 
 ### 1. 로그인
 
-![image.png](attachment:de0b2d23-7f61-4125-ad6a-7fb0489b54ce:image.png)
+![Image](https://github.com/user-attachments/assets/b16f67ed-4aea-480c-94b8-cb1acc0ab2ee)
 
 - 회원가입/소셜 로그인/일반 로그인 기능을 포함합니다.
 - 서비스를 처음 실행했을 때 가장 먼저 이전 로그인 여부를 체크합니다.
 
 ### 2. 메인(홈 화면)
 
-![image.png](attachment:337c95c1-c82f-4866-b7b4-fbae01f69c19:image.png)
+![Image](https://github.com/user-attachments/assets/420f082b-62a3-491f-ba02-12c7edd65180)
 
 - 수면 피드백/카페인 등록/GNB 메뉴 선택 기능을 포함합니다.
 - 카페인 등록 버튼을 누르면 카페인 등록 바텀시트가 열립니다.
@@ -46,19 +46,19 @@
 
 ### 3. 카페인 히스토리
 
-![image.png](attachment:0d293b39-b09b-47cb-81ea-b4222c845ce6:81517d9d-f8b1-42a9-afac-491ab7542787.png)
+![Image](https://github.com/user-attachments/assets/70a371b5-1a77-414f-aed2-8e01cce528cf)
 
 - 카페인 등록/ 카페인 다이어리/카페인 리포트/카페인 기록 수정 기능을 포함합니다.
 
 ### 4. 카페인 등록, 음료 수정, 카페인 수정 바텀시트
 
-![image.png](attachment:cc7be6a7-b125-4c34-84e1-9b35964a9bbf:image.png)
+![Image](https://github.com/user-attachments/assets/7fb6be77-60c1-48e1-8d55-3b133e6ce868)
 
 - 카페인을 등록할 때 열리는 바텀시트에서 사용자 흐름을 따로 작성해서 필요한 곳에 사용하도록 했습니다.
 
 ### 5. 커피챗
 
-![image.png](attachment:0ff3e4c6-bb1e-43a3-92f1-6b8ea4738487:image.png)
+![Image](https://github.com/user-attachments/assets/14c03489-25f9-4f89-bf21-5f7a76236c6f)
 
 - 커피챗 생성/커피챗 참여/채팅/후기 작성 기능을 포함합니다.
 - 커피챗 생성은 어떤 탭 메뉴이든 상관없이 버튼 클릭으로 가능합니다.
@@ -66,7 +66,7 @@
 
 ### 6. 챌린지
 
-![image.png](attachment:70c24a87-7a6c-4ca7-b505-1e0bc43be182:image.png)
+![Image](https://github.com/user-attachments/assets/b83c9610-c5bd-49b6-8286-a30afc525c95)
 
 - 챌린지 생성/참여/검색/댓글 기능을 포함합니다.
 - 챌린지 생성은 어떤 탭 메뉴이든 상관없이 버튼 클릭으로 가능합니다.
@@ -74,7 +74,7 @@
 
 ### 7. 마이 페이지
 
-![image.png](attachment:90c8c403-9637-45e7-a60e-10341ace922c:image.png)
+![Image](https://github.com/user-attachments/assets/04b1375c-9d48-4e25-be5f-087f0033f5f
 
 - 내 정보 확인/수정/알림 설정/로그아웃/회원 탈퇴 기능을 포함합니다.
 - 로그아웃/회원 탈퇴 시 다시 로그인 전으로 돌아갑니다.
