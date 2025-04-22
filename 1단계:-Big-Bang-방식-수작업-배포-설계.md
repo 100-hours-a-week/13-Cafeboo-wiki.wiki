@@ -492,13 +492,3 @@ sudo systemctl restart mysql
 배포 이력 관리 부재 | 어떤 시점에 어떤 버전이 배포되었는지 명확히 기록/추적하기 어려움
 보안 노출 가능성 | SSH 비밀번호/키 관리, 환경 변수 설정이 명확한 정책 없이 운영될 경우 보안 리스크 증가
 
-
-
-## 6. 기타 
-
-### 6.1 참고 사항
-
-- Nginx는 정적 파일(React) 및 API 리버스 프록시(Spring)를 담당합니다.
-- FastAPI는 Spring에서 내부 요청으로만 사용됩니다 (Nginx 프록시 제외).
-- MySQL은 Compute Engine 내부에서 로컬 IP 기반으로 연결됩니다.
-- Cloud Logging은 `stdout` 또는 `/home/ubuntu/logs/*.log` 경로 기반으로 로그를 수집합니다.
