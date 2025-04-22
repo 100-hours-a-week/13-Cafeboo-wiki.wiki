@@ -37,14 +37,14 @@
 
 ### 1. 로그인
 
-![Image](https://github.com/user-attachments/assets/b16f67ed-4aea-480c-94b8-cb1acc0ab2ee)
+<img src="https://github.com/user-attachments/assets/b16f67ed-4aea-480c-94b8-cb1acc0ab2ee" width="500"/>
 
 - 회원가입/소셜 로그인/일반 로그인 기능을 포함합니다.
 - 서비스를 처음 실행했을 때 가장 먼저 이전 로그인 여부를 체크합니다.
 
 ### 2. 메인(홈 화면)
 
-![Image](https://github.com/user-attachments/assets/420f082b-62a3-491f-ba02-12c7edd65180)
+<img src="https://github.com/user-attachments/assets/420f082b-62a3-491f-ba02-12c7edd65180" width="500"/>
 
 - 수면 피드백/카페인 등록/GNB 메뉴 선택 기능을 포함합니다.
 - 카페인 등록 버튼을 누르면 카페인 등록 바텀시트가 열립니다.
