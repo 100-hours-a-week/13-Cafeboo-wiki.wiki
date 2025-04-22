@@ -56,7 +56,7 @@
 
 ### 4. 카페인 등록, 음료 수정, 카페인 수정 바텀시트
 
-![Image](https://github.com/user-attachments/assets/7fb6be77-60c1-48e1-8d55-3b133e6ce868)
+![Image](https://github.com/user-attachments/assets/fd76fd02-f779-416f-987d-a69f7278fe6b)
 
 - 카페인을 등록할 때 열리는 바텀시트에서 사용자 흐름을 따로 작성해서 필요한 곳에 사용하도록 했습니다.
 <br>
