@@ -28,7 +28,7 @@
 
 ## 유저 플로우 차트 링크
 
-[[🌐 플로우 차트 보러가기](https://app.diagrams.net/#G1lcFsXoIKh2LLPK7GNB_kZNQPtXb8bDGn#%7B%22pageId%22%3A%22BU3m2oodDP-CAAJ4mGWf%22%7D)]
+[🌐 플로우 차트 보러가기](https://app.diagrams.net/#G1lcFsXoIKh2LLPK7GNB_kZNQPtXb8bDGn#%7B%22pageId%22%3A%22BU3m2oodDP-CAAJ4mGWf%22%7D)
 
 <br>
 
