@@ -12,13 +12,14 @@
     | id | INT UNSIGNED | PK, Auto_increment | 고유 식별자 |
     | email | VARCHAR(30) | Not null | 로그인 시 사용하는 이메일 정보 |
     | login_type | ENUM | Not null | 로그인 유형 <br> - 값: `KAKAO`, `BASIC` |
-    | password | VARCHAR(20) | Null | 회원가입 시 설정한 비밀번호.<br> - Null 제약 조건을 붙인 이유: 카카오 OAuth 회원가입 시 비밀번호 정보 공백 |
+    | password | VARCHAR(255) | Null | 회원가입 시 설정한 비밀번호.<br> - Null 제약 조건을 붙인 이유: 카카오 OAuth 회원가입 시 비밀번호 정보 공백 |
     | nickname | VARCHAR(10) | Not null | 서비스 이용 간 사용할 닉네임 정보<br> - OAuth 로그인의 경우 기본값으로 연동된 이름으로 설정 |
+    | role | VARCHAR(10) | Not null | 유저 권한 설정<br> - 기본값: `ROLE_USER` |
     | dark_mode | BOOLEAN | Not null | 유저 다크모드 설정<br> - 기본값: `False` (OFF) |
     | coffee_bean | INTEGER | Not null | 서비스 이용 간 획득한 커피콩 수량 |
-    | created_at | DATETIME | Not null | 생성 시각 |
-    | updated_at | DATETIME | Not null | 수정 시각 |
-    | deleted_at | DATETIME | Null | 삭제 시각 |
+    | created_at | TIMESTAMP | Not null | 생성 시각 |
+    | updated_at | TIMESTAMP | Not null | 수정 시각 |
+    | deleted_at | TIMESTAMP | Null | 삭제 시각 |
     
     기능적 역할
     
@@ -42,6 +43,7 @@
     | caffeine_sensitivity | INTEGER | Not null | 카페인 민감도<br> - 기본값: `0` <br>   - 범위 : `0` ~ `100` |
     | average_daily_caffeine_intake | FLOAT | Not null | 일평균 카페인 음료 섭취 잔 수<br>- 기본값: `0.0` <br>- 단위: 잔 <br>- 범위: `0.0` ~ `15.0` |
     | frequent_drink_time | DATETIME | Null | 주로 마시는 시간대 |
+    | daily_caffeine_limit_mg | FLOAT | Null | 일일 최대 카페인 섭취 권장량 |
     | sleep_sensitive_threshold_mg | FLOAT | Not Null | 수면 영향 임계 카페인 잔존량<br>    - 기본값: `100` <br>   - 단위: mg |
     
     기능적 역할
@@ -66,8 +68,8 @@
     | is_taking_birth_pill | BOOLEAN | Not null | 피임약 복용 여부  |
     | is_smoking | BOOLEAN | Not null | 흡연 여부 정보 |
     | has_liver_disease | BOOLEAN | Not null | 간 질병 보유 여부 |
-    | sleep_time | DATETIME | Null | 취침 시각 정보 |
-    | wake_up_time | DATETIME | Null | 기상 시각 정보 |
+    | sleep_time | TIME | Not null | 취침 시각 정보 |
+    | wake_up_time | TIME | Not null | 기상 시각 정보 |
     
     기능적 역할
     
@@ -83,9 +85,9 @@
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
     | user_id | INT UNSIGNED | PK, FK | 고유 식별자, User 외래키 |
-    | alarm_when_exceeded_intake | CHAR(1) | Not null | 권장 섭취량 근접 시 알람 여부<br> - 기본값: `False` (OFF) |
-    | alarm_before_sleep | INTEGER | Not null | 수면 전 알람 여부<br>    - 기본값: `False` (OFF) |
-    | alarm_for_chat | DECIMAL | Null | 커피챗 참여 알람 여부<br>    - 기본값: `False` (OFF) |
+    | alarm_when_exceeded_intake | BOOL | Not null | 권장 섭취량 근접 시 알람 여부<br> - 기본값: `False` (OFF) |
+    | alarm_before_sleep | BOOL | Not null | 수면 전 알람 여부<br>    - 기본값: `False` (OFF) |
+    | alarm_for_chat | BOOL | Not null | 커피챗 참여 알람 여부<br>    - 기본값: `False` (OFF) |
     
     기능적 역할
     
@@ -169,7 +171,6 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
     | week_index | TINYINT | Not null | 주<br>    - 범위: `1` ~ `6` |
     | total_caffeine | FLOAT | Not null | 주 총 섭취량 (mg) |
     | daily_caffeine_avg | FLOAT | Not null | 일평균 섭취량(mg) |
-    | daily_caffeine_limit | FLOAT | Not null | 일일 최대 권장량(mg) |
     | over_intake_days | TINYINT | Not null | 초과 섭취일 수 |
     | created_at  | DATETIME | Not null | 생성 시각 |
     | updated_at | DATETIME | Not null | 수정 시각 |
@@ -246,14 +247,7 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
     (서비스 성장 전제) |
     
     추가적으로, 그래프 로딩 속도를 최적화 하고 데이터를 재사용하기 위한 목적으로도, 통계 테이블 별도로 생성하기로 하였습니다.
-    
 
-**향후 확장성**
-
-1. 카페인 섭취 외 다른 영양소의 섭취 관리 기능 추가
-    
-    `DrinkSizeNutritions` 테이블을 통해 크기 별 성분을 관리하고 있습니다. 해당 테이블에는 카페인 뿐만 아니라 추가적으로 음료의 6대 영양소와 같은 정보를 추가하는 것이 가능합니다. 향후, 이러한 특징을 활용하여 Statistics 도메인과의 연결을 통해 카페인 관리 정보만 제공하는 선에서 그치지 않고 건강 관리 기능으로의 확장 여지를 남겼습니다.
-    
 
 ---
 
@@ -268,9 +262,9 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
     | --- | --- | --- | --- |
     | id | INT UNSIGNED | PK | 고유 식별자 |
     | name | VARCHAR(20) | NOT NULL | 이름<br>- 예: `BASIC`, `STARBUCKS` |
-    | created_at | DATETIME | NOT NULL | 생성 시각 |
-    | updated_at | DATETIME | NOT NULL | 수정 시각 |
-    | deleted_at | DATETIME | NULL | 삭제 시각 |
+    | created_at | TIMESTAMP | NOT NULL | 생성 시각 |
+    | updated_at | TIMESTAMP | NOT NULL | 수정 시각 |
+    | deleted_at | TIMESTAMP | NULL | 삭제 시각 |
     
     기능적 역할
     
@@ -290,9 +284,9 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
     | cafe_id | INT UNSIGNED | FK, Not null | 카페 |
     | name | VARCHAR(20) | Not null | 이름 |
     | type | VARCHAR(20) | Not null | 종류 |
-    | created_at | DATETIME | Not null | 생성 시각 |
-    | updated_at | DATETIME | Not null | 수정 시각 |
-    | deleted_at | DATETIME | Null | 삭제 시각 |
+    | created_at | TIMESTAMP | Not null | 생성 시각 |
+    | updated_at | TIMESTAMP | Not null | 수정 시각 |
+    | deleted_at | TIMESTAMP | Null | 삭제 시각 |
     
     기능적 역할
     
@@ -327,7 +321,9 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | user_id | INT UNSIGNED | PK, FK | 유저 고유 식별자 |
+    | --- | --- | --- | --- |
+    | id | INT UNSIGNED | PK | 유저 선호 음료 고유 식별자 |
+    | user_id | INT UNSIGNED | FK | 유저 고유 식별자 |
     | drink_id | INT UNSIGNED | FK | 음료 고유 식별자  |
     
     기능적 역할
@@ -380,15 +376,15 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | id | INT UNSIGNED | PK | 고유 식별자 |
+    | id | BIGINT | PK | 고유 식별자 |
     | user_id | INT UNSIGNED | FK, Not Null | 유저 |
     | drink_id | INT UNSIGNED | FK, Not Null | 섭취 음료 |
     | intake_time | DATETIME | Not Null | 섭취 시각 |
     | drink_count | INTEGER | Not Null | 섭취 잔 수 |
     | caffeine_amount_mg | FLOAT | Not Null | 섭취 카페인량 |
-    | created_at | DATETIME | Not Null | 생성 시각 |
-    | updated_at | DATETIME | Not Null | 수정 시각 |
-    | deleted_at | DATETIME | Null | 삭제 시각 |
+    | created_at | TIMESTAMP | Not Null | 생성 시각 |
+    | updated_at | TIMESTAMP | Not Null | 수정 시각 |
+    | deleted_at | TIMESTAMP | Null | 삭제 시각 |
     
     기능적 역할
     
@@ -403,7 +399,7 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | user_id | INT UNSIGNED | PK, FK | 유저 고유 식별자 |
+    | user_id | BIGINT | PK, FK | 유저 고유 식별자 |
     | target_date | DATE | Not Null | 기준 날짜 |
     | hour | TINYINT | Not Null | 시각 |
     | residue_amount_mg | FLOAT | Not Null | 잔존량 |
@@ -450,13 +446,13 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
     | id | INT UNSIGNED | PK, Auto_increment | 고유 식별자 |
-    | created_by | INT UNSIGNED | FK, Not Null | 생성자 |
+    | user_id | INT UNSIGNED | FK, Not Null | 생성자 |
     | expired_at | DATETIME | Not null | 유효 시각 |
     | max_member_count | INTEGER | Not null | 최대 참여 인원 수<br>- 범위: `2` ~ `30` |
     | current_member_count | INTEGER | Null | 현재 참여 인원 수<br>- 기본값: `1` |
-    | created_at | BOOL | Not null | 생성 시각 |
-    | updated_at | BOOL | Not null | 수정 시각 |
-    | deleted_at | BOOL | Not null | 삭제 시각 |
+    | created_at | DATETIME | Not null | 생성 시각 |
+    | updated_at | DATETIME | Not null | 수정 시각 |
+    | deleted_at | DATETIME | Not null | 삭제 시각 |
     
     기능적 역할
     
@@ -478,8 +474,8 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     | room_id | INT UNSIGNED | PK, FK → ChatRoom | 채팅방 고유 식별자 |
     | user_id | INT UNSIGNED | PK, FK → User | 유저 고유 식별자 |
     | is_evaluated | BOOL | Not Null | 후기 작성 여부<br>- 기본값: `false` |
-    | created_at | DATETIME | Not Null | 생성 시각 |
-    | deleted_at | DATETIME | Null | 삭제 시각 |
+    | created_at | TIMESTAMP | Not Null | 생성 시각 |
+    | deleted_at | TIMESTAMP | Null | 삭제 시각 |
     
     기능적 역할
     
@@ -520,9 +516,9 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     | id | INT UNSIGNED | PK | 고유 식별키 |
     | room_id | INT UNSIGNED | FK → ChatRoom | 채팅방 |
     | user_id | INT UNSIGNED | FK → User | 작성자 |
-    | content_text | TEXT | Not Null | 내용 |
-    | created_at | DATETIME | Not Null | 생성 시각 |
-    | deleted_at | DATETIME | Null | 삭제 시각 |
+    | content_text | VARCHAR(300) | Not Null | 내용 |
+    | created_at | TIMESTAMP | Not Null | 생성 시각 |
+    | deleted_at | TIMESTAMP | Null | 삭제 시각 |
     
     기능적 역할
     
@@ -581,9 +577,9 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     | representatative_image_url | VARCHAR(255) | Null | 대표 이미지 |
     | current_member_count | INTEGER | Not Null | 현재 참여 인원수<br>- 기본값:`0` |
     | bookmark_count | INTEGER | Not Null | 북마크 수<br>- 기본값: `0` |
-    | created_at | DATETIME  | Not Null | 생성시각 |
-    | updated_at | DATETIME  | Not Null | 수정 시각 |
-    | deleted_at | DATETIME  | Null | 삭제 시각 |
+    | created_at | TIMESTAMP | Not Null | 생성시각 |
+    | updated_at | TIMESTAMP | Not Null | 수정 시각 |
+    | deleted_at | TIMESTAMP | Null | 삭제 시각 |
     
     기능적 역할
     
@@ -602,11 +598,12 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | challenge_id | INT UNSIGNED | PK, FK → Challenge | 챌린지 고유 식별자 |
-    | user_id | INT UNSIGNED | PK, FK → User | 유저 고유 식별자 |
-    | progress_rate | INTEGER | Not Null | 챌린지 진행도<br>- 기본값: `0` |
-    | created_at | DATETIME | Not Null | 생성 시각 |
-    | deleted_at | DATETIME | Null | 삭제 시각 |
+    | id | BIGINT | PK | 고유 식별자 |
+    | challenge_id | INT UNSIGNED | FK → Challenge | 챌린지 고유 식별자 |
+    | user_id | INT UNSIGNED | FK → User | 유저 고유 식별자 |
+    | progress_rate | FLOAT | Not Null | 챌린지 진행도<br>- 기본값: `0` |
+    | created_at | TIMESTAMP | Not Null | 생성 시각 |
+    | deleted_at | TIMESTAMP | Null | 삭제 시각 |
     
     기능적 역할
     
@@ -643,6 +640,7 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
+    | id | BIGINT | PK | 고유 식별자 |
     | user_id | INT UNSIGNED | PK, FK | 북마크한 유저 식별자 |
     | challenge_id | INT UNSIGNED | PK, FK | 북마크된 챌린지 식별자 |
     
@@ -699,8 +697,9 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | tag_id | INT UNSIGNED | PK, FK | 태그 고유 식별자 |
-    | chat_id | INT UNSIGNED | PK, FK | 채팅방 고유 식별자 |
+    | id | BIGINT | PK | 고유 식별자 |
+    | tag_id | INT UNSIGNED | FK | 태그 고유 식별자 |
+    | chat_id | INT UNSIGNED | FK | 채팅방 고유 식별자 |
     
     기능적 역할
     
@@ -714,6 +713,7 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
+    | id | BIGINT | PK | 고유 식별자 |
     | tag_id | INT UNSIGNED | PK, FK | 태그 고유 식별자 |
     | challenge_id | INT UNSIGNED | PK, FK | 챌린지 고유 식별자 |
     
