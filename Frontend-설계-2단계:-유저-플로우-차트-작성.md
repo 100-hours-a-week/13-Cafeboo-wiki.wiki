@@ -1,9 +1,10 @@
 # ☕️ CafeBoo: 유저 플로우 차트 작성
----
+
+## 노션 링크
 
 [📄 노션으로 자세한 설명보기](https://quill-unicorn-b73.notion.site/Frontend-2-1d91411c5f55809e8c27d49a6a1a841b?pvs=4)
 
----
+<br>
 
 ## 목적
 
