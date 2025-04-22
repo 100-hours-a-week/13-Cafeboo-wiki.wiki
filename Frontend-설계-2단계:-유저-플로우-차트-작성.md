@@ -14,7 +14,7 @@
 ## 플로우 차트 구성
 
 ### 1. 플로우 차트 기호 설명
-<img src="https://github.com/user-attachments/assets/7688956d-79cd-467c-b6b6-d4fa9ed544e3" width="400"/>
+<img src="https://github.com/user-attachments/assets/7688956d-79cd-467c-b6b6-d4fa9ed544e3" width="500"/>
 <br>
 
 ### 2. 플로우 차트 작성 기준
