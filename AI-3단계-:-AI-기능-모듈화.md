@@ -19,6 +19,14 @@ ai_project/
 ├── pipeline.py                    # 모든 기능 변환과 모델링을 수행하는 파이프라인입니다.
 ├── train_pipeline.py             #  모델 학습을 수행합니다.
 ├── predict.py                    # 학습된 모델로 새로운 인스턴스에 대한 예측을 수행합니다.
+├── routers/               
+│   └── v1/
+│       ├── caffeine_limit.py         # 하루 카페인 한도 예측 모듈
+│       ├── real_time_coffee.py       # 실시간 커피 추천 모듈
+│       ├── input_moderation.py       # 입력 검열 모듈
+│       ├── weekly_report.py          # 리포트 생성 모듈
+│       └── coffee_recommendation.py  # 커피 추천 모듈
+
 ├── VERSION                       
 ├── __init__.py
 
