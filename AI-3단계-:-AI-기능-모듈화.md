@@ -9,6 +9,74 @@
 5. **커피 추천**
 
 
+
+## 마이크로서비스 아키텍처를 사용한 디렉토리 구조 예시
+https://developer.nvidia.com/blog/building-a-machine-learning-microservice-with-fastapi/
+
+```
+ai_project/
+├── config.yml                      # 설정 파일
+├── pipeline.py                    # 전체 파이프라인 구성
+├── train_pipeline.py             # 훈련 파이프라인
+├── predict.py                    # 추론 스크립트
+├── VERSION                       
+├── __init__.py
+
+├── config/
+│   ├── core.py                   # 공통 설정값 관리
+│   └── __init__.py
+
+├── data/
+│   ├── __init__.py
+│   ├── interim/                  # 전처리 중간 저장
+│   │   └── __init__.py
+│   └── raw/                      # 원시 데이터 저장
+│       └── __init__.py
+
+├── models/
+│   ├── caffeine_limit.py         # 하루 카페인 한도 예측 모델 정의
+│   ├── real_time_coffee.py       # 실시간 커피 추천 모델 정의
+│   ├── input_moderation.py       # 입력 검열 모델 정의 (KoBERT 등)
+│   ├── weekly_report.py          # 리포트 생성용 모델 or 포맷터
+│   └── coffee_recommendation.py  # 커피 추천 모델 (Ranker 등)
+│   └── __init__.py
+
+├── processing/
+│   ├── data_manager.py           # 유저 데이터 전처리
+│   ├── logic_caffeine.py         # 카페인 한도 계산 로직
+│   ├── logic_input.py            # 문장 검열 로직
+│   ├── logic_recommend.py        # 추천 로직 (실시간 및 개인화)
+│   └── validation.py             # 데이터 유효성 검사
+│   └── __init__.py
+
+├── service/                      # FastAPI API 모듈 (엔드포인트 정의)
+│   ├── main.py                   # FastAPI 진입점
+│   ├── caffeine_limit.py         # /predict_limit 엔드포인트
+│   ├── real_time_coffee.py       # /recommend_coffee 엔드포인트
+│   ├── input_moderation.py       # /moderate_input 엔드포인트
+│   ├── weekly_report.py          # /weekly_report 엔드포인트
+│   └── coffee_recommendation.py  # /coffee_recommendation 엔드포인트
+
+├── utils/
+│   ├── common.py                 # 공통 함수
+│   ├── logger.py                 # 로깅 설정
+│   └── __init__.py
+
+├── requirements.txt             # 의존성 목록
+└── Dockerfile                   # 배포용 컨테이너 설정
+
+```
+
+원래 위치 (왼쪽 구조) | 변환 후 위치 (오른쪽 구조) | 설명
+-- | -- | --
+models/*/model.py | models/*.py | 모델 정의 파일들로 통합
+models/*/logic.py | processing/logic_*.py | 로직 관련 기능 처리
+models/*/api.py | service/*.py | FastAPI 엔드포인트 정의
+utils/* | utils/ | 동일
+main.py | service/main.py | 엔트리포인트로 이동
+
+
+
 ## 디렉토리 구조 예시
 
 ```
