@@ -5,13 +5,13 @@
 
 ---
 
-## 🎯 목적
+## 목적
 
 사용자가 서비스를 사용하는 흐름을 시각적으로 설명하며, 각 화면/단계에서 어떤 행동을 하게 되는지를 정리합니다.
 
 <br>
 
-## 🧩 플로우 차트 구성
+## 플로우 차트 구성
 
 ### 1. 플로우 차트 기호 설명
 <img src="https://github.com/user-attachments/assets/7688956d-79cd-467c-b6b6-d4fa9ed544e3" width="400"/>
@@ -25,15 +25,13 @@
 
 <br>
 
-## 🔗 유저 플로우 차트 링크
----
+## 유저 플로우 차트 링크
 
 [[🌐 플로우 차트 보러가기](https://app.diagrams.net/#G1lcFsXoIKh2LLPK7GNB_kZNQPtXb8bDGn#%7B%22pageId%22%3A%22BU3m2oodDP-CAAJ4mGWf%22%7D)]
 
----
 <br>
 
-## 📌 주요 기능별 설명
+## 주요 기능별 설명
 
 프로젝트 주요 기능대로 영역을 나눠 각 흐름을 설명합니다.
 
