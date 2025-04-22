@@ -15,10 +15,10 @@ https://developer.nvidia.com/blog/building-a-machine-learning-microservice-with-
 
 ```
 ai_project/
-├── config.yml                      # 설정 파일
-├── pipeline.py                    # 전체 파이프라인 구성
-├── train_pipeline.py             # 훈련 파이프라인
-├── predict.py                    # 추론 스크립트
+├── config.yml                      # 상수 변수를 정의하는 YAML 파일입니다.
+├── pipeline.py                    # 모든 기능 변환과 모델링을 수행하는 파이프라인입니다.
+├── train_pipeline.py             #  모델 학습을 수행합니다.
+├── predict.py                    # 학습된 모델로 새로운 인스턴스에 대한 예측을 수행합니다.
 ├── VERSION                       
 ├── __init__.py
 
@@ -75,6 +75,17 @@ models/*/api.py | service/*.py | FastAPI 엔드포인트 정의
 utils/* | utils/ | 동일
 main.py | service/main.py | 엔트리포인트로 이동
 
+config.yml : 상수 변수를 정의하는 YAML 파일입니다.
+pipeline.py : 모든 기능 변환과 모델링을 수행하는 파이프라인입니다.
+predict.py : 학습된 모델로 새로운 인스턴스에 대한 예측을 수행합니다.
+train_pipeline.py : 모델 학습을 수행합니다.
+버전 : 현재 릴리스.
+config/core.py : Python에서 상수 변수에 액세스할 수 있도록 YAML 파일을 구문 분석하는 데 사용되는 모듈입니다. 
+data/ : 프로젝트에 사용된 모든 데이터.
+models/ : 훈련된 직렬화된 모델.
+processing/data_manager.py : 데이터 관리를 위한 유틸리티 함수.
+processing/features.py : 파이프라인에서 사용할 기능 변환입니다.
+processing/validation.py : 데이터 검증 스키마.
 
 
 ## 디렉토리 구조 예시
