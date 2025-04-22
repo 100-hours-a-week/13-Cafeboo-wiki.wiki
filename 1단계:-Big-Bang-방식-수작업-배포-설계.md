@@ -50,7 +50,7 @@
 
 ### 2.1 수작업 배포 아키텍처 다이어그램
 
-<img width="646" alt="스크린샷 2025-04-22 오후 8 42 21" src="https://github.com/user-attachments/assets/60f96bdf-912d-477b-968a-87b34beb93a5" />
+<img width="713" alt="스크린샷 2025-04-22 오후 9 04 34" src="https://github.com/user-attachments/assets/b706329a-cf26-4032-8a9a-fc38b0a391e2" />
 
 ### 2.2 서버 내부 구성도
 
