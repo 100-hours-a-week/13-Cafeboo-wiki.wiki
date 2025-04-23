@@ -95,7 +95,7 @@
 | 커피 추천                | LightGBM Ranker             | 사용자 선호 기반 랭킹         |
 
 
-## 모듈화 디렉토리 구조 1안 (마크로서비스 기준 형식)
+## 모듈화 디렉토리 구조 1안 (마이크로서비스 기준 형식)
 https://developer.nvidia.com/blog/building-a-machine-learning-microservice-with-fastapi/
 
 ```
