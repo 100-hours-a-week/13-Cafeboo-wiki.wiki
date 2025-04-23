@@ -204,15 +204,75 @@ def predict():
 - module-4 GPU 활용률 (%)
 - 각 Pod CPU/메모리 사용량
 
-## 알림 및 운영 설정
+## GCP + Grafana 기반 AI 시스템 모니터링 구성 정리
 
+| 범주        | 지표                             | 설명 |
+|-------------|----------------------------------|------|
+| API         | 응답 시간, 오류율                | 엔드포인트별 응답 시간, 5xx 오류율 |
+| 모델        | 추론 시간                        | LightGBM, LLM 등의 처리 시간 |
+| 인프라      | CPU, 메모리, GPU 사용률          | GKE Pod 및 GPU 노드 상태 |
+| 배치/큐     | 큐 길이, 작업 성공/실패 비율     | module-4 리포트 처리 모듈 |
+| 사용자 행동 | 요청 수, 사용자별 트래픽 분포     | API 사용량 모니터링 |
+
+
+## GCP 도구 스택
+
+| 기능         | 도구                       | 설명 |
+|--------------|----------------------------|------|
+| 지표 수집    | **Cloud Monitoring**       | 시스템, 앱, 커스텀 메트릭 수집 |
+| 로그 분석    | **Cloud Logging**          | FastAPI 및 GKE 로그 수집 |
+| 분산 추적    | **Cloud Trace**            | API 호출 흐름 시각화 |
+| 오류 알림    | **Cloud Error Reporting**  | 예외 자동 집계 및 알림 |
+| 성능 분석    | **Cloud Profiler**         | CPU/메모리 Hotspot 추적 |
+| 비동기 처리  | **Cloud Tasks / PubSub**   | 큐 기반 AI 리포트 분산 처리 |
+
+## Helm 번들 추천
+
+- `kube-prometheus-stack` : Prometheus + Grafana
+- `dcgm-exporter` : GPU 상태 모니터링
+- `Fluent Bit` : 로그 수집 → Cloud Logging 연동
+- `OpenTelemetry Collector` : Trace, Metric, Log 통합 수집
+
+
+## 전체 구성 흐름 요약
+
+```plaintext
++--------------------------+
+|      FastAPI Service     |
++------------+-------------+
+             |
+             v
++--------------------------+
+|  Prometheus / Exporters  | ← (metrics)
++--------------------------+
+             |
+             v
++-----------+-------------+
+|       Grafana           |
+|  (Cloud Monitoring Plugin) |
++--------------------------+
+
++--------------------------+
+|     Cloud Logging        | ← (Fluent Bit)
+|     Cloud Trace          | ← (OpenTelemetry)
+|     Error Reporting      |
++--------------------------+
+```
+
+## 정리
+
+- GCP에서 제공하는 **Cloud Monitoring + Grafana** 조합은 AI API 시스템의 메트릭, 추론 시간, GPU 사용률 등을 효과적으로 분석 가능
+- GCP 기본 서비스 + Grafana 연동을 통해 **효율적 시각화 및 운영 체계 구축 가능**
+- GKE, Cloud Run 등 GCP 인프라 전반에 활용 가능
+
+
+## 알림 및 운영 설정
 - Slack 또는 Webhook 알림 연동
 - 경고 예시:
   - 오류율 5% 초과 시 경고
   - 추론 시간 1초 초과 시 경고
 
 ## Helm 기반 번들 구성
-
 - `kube-prometheus-stack` (Prometheus, Grafana, Node Exporter 포함)
 - `dcgm-exporter` (GPU 모니터링)
 - `fluent-bit` → Elasticsearch → Kibana
