@@ -9,9 +9,9 @@
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | id | INT UNSIGNED | PK, Auto_increment | 고유 식별자 |
+    | id | BIGINT | PK, Auto_increment | 고유 식별자 |
     | email | VARCHAR(30) | Not null | 로그인 시 사용하는 이메일 정보 |
-    | login_type | ENUM | Not null | 로그인 유형 <br> - 값: `KAKAO`, `BASIC` |
+    | login_type | VARCHAR(10) | Not null | 로그인 유형 <br> - 값: `KAKAO`, `BASIC` |
     | password | VARCHAR(255) | Null | 회원가입 시 설정한 비밀번호.<br> - Null 제약 조건을 붙인 이유: 카카오 OAuth 회원가입 시 비밀번호 정보 공백 |
     | nickname | VARCHAR(10) | Not null | 서비스 이용 간 사용할 닉네임 정보<br> - OAuth 로그인의 경우 기본값으로 연동된 이름으로 설정 |
     | role | VARCHAR(10) | Not null | 유저 권한 설정<br> - 기본값: `ROLE_USER` |
@@ -39,10 +39,10 @@
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | user_id | INT UNSIGNED | PK, FK | 고유 식별자, User 외래키 |
+    | user_id | BIGINT | PK, FK | 고유 식별자, User 외래키 |
     | caffeine_sensitivity | INTEGER | Not null | 카페인 민감도<br> - 기본값: `0` <br>   - 범위 : `0` ~ `100` |
     | average_daily_caffeine_intake | FLOAT | Not null | 일평균 카페인 음료 섭취 잔 수<br>- 기본값: `0.0` <br>- 단위: 잔 <br>- 범위: `0.0` ~ `15.0` |
-    | frequent_drink_time | DATETIME | Null | 주로 마시는 시간대 |
+    | frequent_drink_time | TIME | Null | 주로 마시는 시간대 |
     | daily_caffeine_limit_mg | FLOAT | Null | 일일 최대 카페인 섭취 권장량 |
     | sleep_sensitive_threshold_mg | FLOAT | Not Null | 수면 영향 임계 카페인 잔존량<br>    - 기본값: `100` <br>   - 단위: mg |
     
@@ -59,7 +59,7 @@
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | user_id | INT UNSIGNED | PK, FK | 고유 식별자, User 외래키 |
+    | user_id | BIGINT | PK, FK | 고유 식별자, User 외래키 |
     | gender | CHAR(1) | Not null | 성별<br>    - 값: `M`, `F`  |
     | age | INTEGER | Not null | 나이 <br>    - 범위: `1` ~ `123` |
     | height | DECIMAL | Null | 키  <br>   - 단위: cm<br>   - 범위: `63` ~ `251` |
@@ -84,7 +84,7 @@
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | user_id | INT UNSIGNED | PK, FK | 고유 식별자, User 외래키 |
+    | user_id | BIGINT | PK, FK | 고유 식별자, User 외래키 |
     | alarm_when_exceeded_intake | BOOL | Not null | 권장 섭취량 근접 시 알람 여부<br> - 기본값: `False` (OFF) |
     | alarm_before_sleep | BOOL | Not null | 수면 전 알람 여부<br>    - 기본값: `False` (OFF) |
     | alarm_for_chat | BOOL | Not null | 커피챗 참여 알람 여부<br>    - 기본값: `False` (OFF) |
@@ -133,53 +133,128 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
 
 ---
 
-## Reports 도메인
+## Statistics 도메인
 
 ### **테이블 정의**
 
-- CaffeineReports
-    
-    
+- DailyStatistics
+
+
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | id | INT UNSIGNED | PK | 고유 식별자 |
-    | user_id | INT UNSIGNED | FK, Not null | 유저 고유키 |
-    | intakeInfo_id | BIGINT | FK, Not null | 섭취 내역 고유키 |
-    | start_date | DATE | Not null | 통계 시작일 |
-    | end_date | FLOAT | Not null | 통계 종료일 |
-    | total_caffeine_mg | VARCHAR(7) | Not null | 전체 카페인량 |
-    | ai_summary_message | TEXT | Null | AI 생성 메세지 |
-    | created_at  | DATETIME | Not null | 생성 시각 |
-    | updated_at | DATETIME | Not null | 수정 시각 |
-    | deleted_at | DATETIME | Null | 삭제 시각 |
-    
+    | id | BIGINT | PK | 고유 식별자 |
+    | user_id | BIGINT | FK, Not null | 유저  |
+    | weekly_statistics_id | BIGINT | FK, Not null | 상위 주간 통계 |
+    | date | DATE | Not null | 날짜 |
+    | total_caffeine | FLOAT | Not null | 일일 총 섭취량 (mg) |
+    | created_at  | TIMESTAMP | Not null | 생성 시각 |
+    | updated_at | TIMESTAMP | Not null | 수정 시각 |
+    | deleted_at | TIMESTAMP | Null | 삭제 시각 |
+
     기능적 역할
-    
-    CaffeineReports는 사용자 카페인 섭취에 대한 통합 통계 테이블로,
-    주간/월간/연간 리포트를 단일 구조로 저장합니다.
-    stat_type에 따라 연/월/주 정보를 다르게 사용하며,
-    Figma 상 리포트 UI에서 보여주는 모든 통계 정보를 한 테이블에서 조회 가능하도록 설계되었습니다.
 
-    - Users 테이블과 N:1 매핑
-    
+    `DailyStatistics` 테이블은 사용자의 **일일 섭취량 통계 정보**를 저장합니다. 
 
+    - `Users` 테이블과 N:1 매핑
+
+
+- WeeklyStatistics
+
+
+    | 컬럼명 | 타입 | 제약조건 | 설명 |
+    | --- | --- | --- | --- |
+    | id | BIGINT | PK | 고유 식별자 |
+    | user_id | BIGINT | FK, Not null | 유저  |
+    | monthly_statistics_id | BIGINT | FK, Not null | 상위 월간 통계 |
+    | year | INTEGER | Not null | 연<br>    - 범위: `2025` ~ |
+    | month | TINYINT | Not null | 월<br>    - 범위: `1` ~ `12` |
+    | week_index | TINYINT | Not null | 주<br>    - 범위: `1` ~ `6` |
+    | total_caffeine | FLOAT | Not null | 주 총 섭취량 (mg) |
+    | daily_caffeine_avg | FLOAT | Not null | 일평균 섭취량(mg) |
+    | over_intake_days | TINYINT | Not null | 초과 섭취일 수 |
+    | created_at  | TIMESTAMP | Not null | 생성 시각 |
+    | updated_at | TIMESTAMP | Not null | 수정 시각 |
+    | deleted_at | TIMESTAMP | Null | 삭제 시각 |
+
+    기능적 역할
+
+    `WeeklyStatistics` 테이블은 사용자의 **주간 섭취량 통계 정보**(일별 섭취량 및 평균, 초과 섭취일수)를 저장합니다. 카페인 리포트 화면에서 **주간 그래프**를 빠르게 제공하기 위해 설계되었습니다.
+
+    - `Users` 테이블과 N:1 매핑
+    - 주간 통계는 다수의 일일 통계로 구성된 상위 요소이므로, `DailyStatistics` 과 1:N 매핑
+
+- MonthlyStatistics
+
+
+    | 컬럼명 | 타입 | 제약조건 | 설명 |
+    | --- | --- | --- | --- |
+    | id | BIGINT | PK | 고유 식별자 |
+    | user_id | BIGINT | FK, Not null | 유저  |
+    | annual_statistics_id | BIGINT | FK, Not null | 유저  |
+    | year | INTEGER | Not null | 연<br>    - 범위: `2020` ~ 현재 연도 |
+    | month | TINYINT | Not null | 월<br>    - 범위: `1` ~ `12` |
+    | total_caffeine | FLOAT | Not null | 월 총 섭취량 |
+    | weekly_caffeine_avg | FLOAT | Not null | 주평균 섭취량(mg) |
+    | created_at  | TIMESTAMP | Not null | 생성 시각 |
+    | updated_at | TIMESTAMP | Not null | 수정 시각 |
+    | deleted_at | TIMESTAMP | Null | 삭제 시각 |
+
+    기능적 역할
+
+    `MonthlyStatistics` 테이블은 사용자의 **월간 섭취량 통계 정보**(주별 섭취량 및 평균)를 저장합니다. 사용자의 월별 카페인 섭취 패턴을 분석하고, 카페인 리포트 화면에서 **월간 그래프**를 빠르게 제공하기 위해 설계되었습니다.
+
+    - `Users` 테이블과 N:1 매핑
+    - 월간 통계는 다수의 주간 통계로 구성된 상위 요소이므로, `MonthlyStatistics` 과 1:N 매핑
+
+- AnnualStatistics
+
+
+    | 컬럼명 | 타입 | 제약조건 | 설명 |
+    | --- | --- | --- | --- |
+    | id | BIGINT | PK | 고유 식별자 |
+    | user_id | BIGINT | FK, Not null | 유저  |
+    | year | INTEGER | Not null | 연<br>    - 범위: `2020` ~ 현재 연도 |
+    | total_caffeine | FLOAT | Not null | 연 총 섭취량 |
+    | monthly_caffeine_avg | FLOAT | Not null | 연평균 섭취량(mg) |
+    | jan_caffeine<br>feb_caffeine<br>mar_caffeine<br>apr_caffeine<br> may_caffeine<br> jun_caffeine<br>jul_caffeine<br>aug_caffeine<br>seb_caffeine<br>oct_caffeine<br>nov_caffeine<br>dec_caffeine | FLOAT | Not null | 월별 섭취량
+    (1~12월 까지) |
+    | created_at  | TIMESTAMP | Not null | 생성 시각 |
+    | updated_at | TIMESTAMP | Not null | 수정 시각 |
+    | deleted_at | TIMESTAMP | Null | 삭제 시각 |
+
+    기능적 역할
+
+    `AnnualStatistics` 테이블은 사용자의 **연간 섭취량 통계 정보**(주별 섭취량 및 평균)를 저장합니다. 사용자의 연도별 개선 추세를 파악하고, 카페인 리포트 화면에서 **월간 그래프**를 빠르게 제공하기 위해 설계되었습니다. 사용자에게 연말 리포트를 제공하는데 추가적으로 활용할 예정입니다.
+
+    - `Users` 테이블과 N:1 매핑
 
 ### **설계 근거 및 향후 확장성**
 
 **설계 근거**
 
-1. 도메인 설계 목적
-    
-    리포트(Report) 도메인은 사용자에게 카페인 섭취 현황을 요약/분석/시각화하여 피드백을 제공하기 위한 영역입니다. 다양한 기간(일간, 주간, 월간, 연간)의 통계를 집계하고,
-리포트 UI에서 이를 한눈에 볼 수 있도록 제공하는 구조가 필요하다고 판단해 해당 도메인을 설계했습니다.
-    
-2. 단일 테이블로 통합한 이유
-    
-    이전 설계에서는 WeeklyStatistics, MonthlyStatistics, AnnualStatistics 등 기간별로 개별 테이블을 나눴습니다. 각 기간별로 해당되는 테이블에 저장함으로 좀 더 데이터의 조회나 저장 측면에서 이점이 있을 것이라 판단했습니다. 
+1. 계층별 통계 구조 설계
 
-    하지만, 조금 더 면밀히 검토한 결과 통계 테이블을 세세하게 나누는 것은 유사한 컬럼 구조, 중복된 설계, 비효율적인 쿼리 분기 등의 문제가 발생한다고 판단했습니다. 또한, 데이터의 처리에 있어서 데이터 무결성과 관련된 저장 및 수정 측면에서 어려움이 뒤따를 수 있다는 가능성을 발견했고 이에 따라 '해당 설계가 정말로 최적의 선택인가?' 라는 의문을 가졌습니다. 
+    현재 예상되는 기능으로는 실시간 추적 목적의 일별 리포트와 장기적 습관 및 피드백 목적의 주별, 월별, 연별 리포트 기능이 있습니다. 이러한 기능을 제공함에 있어 “일 단위”로 저장되는 데이터 만으로는 사용자에게 의미 있게 다가오는 시각화 자료로서의 구성이 어렵다고 판단했습니다.
 
-    기존의 설계에서는 확장성 측면에서의 문제 또한 지니고 있었습니다. WeeklyStatistics, MonthlyStatistics, AnnualStatistics 등 큰 범주의 기간으로 나눈 것은 좋지만 만약 서비스 제공 과정에서 2주 간격, 혹은 5주 간격과 같은 기존 설계에 어긋나는 범위의 데이터를 가져오고 싶은 경우 이러한 선택에 따른 부가적인 테이블의 설계 및 추가가 필요하다고 느꼈습니다. 이에 테이블을 나누는 것보다 통일된 테이블을 통해 일관된 쿼리, 일관된 응답 구조를 제공하고, `stat_type`과 같은 컬럼의 추가를 통해 새로운 리포트 제공 범위를 처리할 수 있도록 확장성을 제공하는 편이 낫다고 판단했습니다. 
+    특정 시간 단위의 통계는 목적에 따라서 시각화 방식이 다릅니다. 그렇기 때문에 이러한 데이터를 단일 테이블로 관리하게 된다면 컬럼 수 증가, Null 컬럼 수 증가로 인한 성능 저하가 발생할 것이라 예상합니다. 이에 테이블을 `Daily`, `Weekly`, `Monthly`, `Annual`로 나눠 목적에 맞는 데이터를 저장하고자 했습니다.
+
+2. 실시간 계산 vs 통계 테이블
+
+
+    | 방식 | 장점 | 단점 | 사용 시점 |
+    | --- | --- | --- | --- |
+    | **실시간 계산** | 데이터 항상 최신 | 느림, 복잡한 쿼리 | 유저 수 적고, 데이터 적을 때 |
+    | **통계 테이블** | 빠름, 캐싱 최적화 | 저장 공간 증가, 동기화 필요 | 유저 수 많고, 트래픽 많을 때 
+    (서비스 성장 전제) |
+
+    추가적으로, 그래프 로딩 속도를 최적화 하고 데이터를 재사용하기 위한 목적으로도, 통계 테이블 별도로 생성하기로 하였습니다.
+
+
+**향후 확장성**
+
+1. 카페인 섭취 외 다른 영양소의 섭취 관리 기능 추가
+
+    `DrinkSizeNutritions` 테이블을 통해 크기 별 성분을 관리하고 있습니다. 해당 테이블에는 카페인 뿐만 아니라 추가적으로 음료의 6대 영양소와 같은 정보를 추가하는 것이 가능합니다. 향후, 이러한 특징을 활용하여 Statistics 도메인과의 연결을 통해 카페인 관리 정보만 제공하는 선에서 그치지 않고 건강 관리 기능으로의 확장 여지를 남겼습니다.
 
 ---
 
@@ -192,7 +267,7 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | id | INT UNSIGNED | PK | 고유 식별자 |
+    | id | BIGINT | PK | 고유 식별자 |
     | name | VARCHAR(20) | NOT NULL | 이름<br>- 예: `BASIC`, `STARBUCKS` |
     | created_at | TIMESTAMP | NOT NULL | 생성 시각 |
     | updated_at | TIMESTAMP | NOT NULL | 수정 시각 |
@@ -212,8 +287,8 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | id | INT UNSIGNED | PK | 고유 식별자 |
-    | cafe_id | INT UNSIGNED | FK, Not null | 카페 |
+    | id | BIGINT | PK | 고유 식별자 |
+    | cafe_id | BIGINT | FK, Not null | 카페 |
     | name | VARCHAR(20) | Not null | 이름 |
     | type | VARCHAR(20) | Not null | 종류 |
     | created_at | TIMESTAMP | Not null | 생성 시각 |
@@ -235,8 +310,8 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | id | INT UNSIGNED | PK | 고유 식별자 |
-    | dirnk_id | INT UNSIGNED | FK | 음료 고유 식별자 | 
+    | id | BIGINT | PK | 고유 식별자 |
+    | dirnk_id | BIGINT | FK | 음료 고유 식별자 | 
     | size | VARCHAR(15) | NOT NULL | 크기<br> - 값: `small`, `medium`, `large`, `extra large` |
     | capacity_ml | INTEGER | NOT NULL | 용량 |
     | caffeine_mg | FLOAT | NOT NULL | 카페인 함량 |
@@ -255,9 +330,9 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
     | --- | --- | --- | --- |
-    | id | INT UNSIGNED | PK | 유저 선호 음료 고유 식별자 |
-    | user_id | INT UNSIGNED | FK | 유저 고유 식별자 |
-    | drink_id | INT UNSIGNED | FK | 음료 고유 식별자  |
+    | id | BIGINT | PK | 유저 선호 음료 고유 식별자 |
+    | user_id | BIGINT | FK | 유저 고유 식별자 |
+    | drink_id | BIGINT | FK | 음료 고유 식별자  |
     
     기능적 역할
     
@@ -310,9 +385,9 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
     | id | BIGINT | PK | 고유 식별자 |
-    | user_id | INT UNSIGNED | FK, Not Null | 유저 |
-    | drink_id | INT UNSIGNED | FK, Not Null | 섭취 음료 |
-    | intake_time | DATETIME | Not Null | 섭취 시각 |
+    | user_id | BIGINT | FK, Not Null | 유저 |
+    | drink_id | BIGINT | FK, Not Null | 섭취 음료 |
+    | intake_time | TIMESTAMP | Not Null | 섭취 시각 |
     | drink_count | INTEGER | Not Null | 섭취 잔 수 |
     | caffeine_amount_mg | FLOAT | Not Null | 섭취 카페인량 |
     | created_at | TIMESTAMP | Not Null | 생성 시각 |
@@ -336,9 +411,9 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     | target_date | DATE | Not Null | 기준 날짜 |
     | hour | TINYINT | Not Null | 시각 |
     | residue_amount_mg | FLOAT | Not Null | 잔존량 |
-    | created_at | DATETIME | Not Null | 생성 시각 |
-    | updated_at | DATETIME | Not Null | 수정 시각 |
-    | deleted_at | DATETIME | Null | 삭제 시각 |
+    | created_at | TIMESTAMP | Not Null | 생성 시각 |
+    | updated_at | TIMESTAMP | Not Null | 수정 시각 |
+    | deleted_at | TIMESTAMP | Null | 삭제 시각 |
     
     기능적 역할
     
@@ -378,14 +453,14 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | id | INT UNSIGNED | PK, Auto_increment | 고유 식별자 |
-    | user_id | INT UNSIGNED | FK, Not Null | 생성자 |
-    | expired_at | DATETIME | Not null | 유효 시각 |
+    | id | BIGINT | PK, Auto_increment | 고유 식별자 |
+    | user_id | BIGINT | FK, Not Null | 생성자 |
+    | expired_at | TIMESTAMP | Not null | 유효 시각 |
     | max_member_count | INTEGER | Not null | 최대 참여 인원 수<br>- 범위: `2` ~ `30` |
     | current_member_count | INTEGER | Null | 현재 참여 인원 수<br>- 기본값: `1` |
-    | created_at | DATETIME | Not null | 생성 시각 |
-    | updated_at | DATETIME | Not null | 수정 시각 |
-    | deleted_at | DATETIME | Not null | 삭제 시각 |
+    | created_at | TIMESTAMP | Not null | 생성 시각 |
+    | updated_at | TIMESTAMP | Not null | 수정 시각 |
+    | deleted_at | TIMESTAMP | Not null | 삭제 시각 |
     
     기능적 역할
     
@@ -404,8 +479,8 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | room_id | INT UNSIGNED | PK, FK → ChatRoom | 채팅방 고유 식별자 |
-    | user_id | INT UNSIGNED | PK, FK → User | 유저 고유 식별자 |
+    | room_id | BIGINT | PK, FK → ChatRoom | 채팅방 고유 식별자 |
+    | user_id | BIGINT | PK, FK → User | 유저 고유 식별자 |
     | is_evaluated | BOOL | Not Null | 후기 작성 여부<br>- 기본값: `false` |
     | created_at | TIMESTAMP | Not Null | 생성 시각 |
     | deleted_at | TIMESTAMP | Null | 삭제 시각 |
@@ -425,13 +500,13 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | id | INT UNSIGNED | PK | 고유 식별키 |
-    | room_id | INT UNSIGNED | FK → ChatRoom | 채팅방 |
-    | user_id | INT UNSIGNED | FK → User | 작성자 |
+    | id | BIGINT | PK | 고유 식별키 |
+    | room_id | BIGINT | FK → ChatRoom | 채팅방 |
+    | user_id | BIGINT | FK → User | 작성자 |
     | content_text | TEXT | Not Null | 후기 내용 |
     | content_img_url | VARCHAR(255) | Null | 이미지 URL (선택 업로드용) |
-    | created_at | DATETIME | Not Null | 생성 시각 |
-    | deleted_at | DATETIME | Null | 삭제 시각 |
+    | created_at | TIMESTAMP | Not Null | 생성 시각 |
+    | deleted_at | TIMESTAMP | Null | 삭제 시각 |
     
     기능적 역할
     
@@ -446,9 +521,9 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | id | INT UNSIGNED | PK | 고유 식별키 |
-    | room_id | INT UNSIGNED | FK → ChatRoom | 채팅방 |
-    | user_id | INT UNSIGNED | FK → User | 작성자 |
+    | id | BIGINT | PK | 고유 식별키 |
+    | room_id | BIGINT | FK → ChatRoom | 채팅방 |
+    | user_id | BIGINT | FK → User | 작성자 |
     | content_text | VARCHAR(300) | Not Null | 내용 |
     | created_at | TIMESTAMP | Not Null | 생성 시각 |
     | deleted_at | TIMESTAMP | Null | 삭제 시각 |
@@ -499,8 +574,8 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | id | INT UNSIGNED | PK  | 고유 식별자 |
-    | user_id | INT UNSIGNED | FK, Not Null | 생성자 |
+    | id | BIGINT | PK  | 고유 식별자 |
+    | user_id | BIGINT | FK, Not Null | 생성자 |
     | name | VARCHAR(25) | Not Null | 이름 |
     | goal | VARCHAR(50) | Not Null | 목표 |
     | reward | INTEGER | Not Null | 리워드 커피콩<br>- 기본값: `0` |
@@ -532,8 +607,8 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
     | id | BIGINT | PK | 고유 식별자 |
-    | challenge_id | INT UNSIGNED | FK → Challenge | 챌린지 고유 식별자 |
-    | user_id | INT UNSIGNED | FK → User | 유저 고유 식별자 |
+    | challenge_id | BIGINT | FK → Challenge | 챌린지 고유 식별자 |
+    | user_id | BIGINT | FK → User | 유저 고유 식별자 |
     | progress_rate | FLOAT | Not Null | 챌린지 진행도<br>- 기본값: `0` |
     | created_at | TIMESTAMP | Not Null | 생성 시각 |
     | deleted_at | TIMESTAMP | Null | 삭제 시각 |
@@ -553,13 +628,13 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | id | INT UNSIGNED | PK | 고유 식별자 |
-    | challenge_id | INT UNSIGNED | FK, Not Null | 챌린지 |
-    | user_id | INT UNSIGNED | FK, Not Null | 작성자 |
+    | id | BIGINT | PK | 고유 식별자 |
+    | challenge_id | BIGINT | FK, Not Null | 챌린지 |
+    | user_id | BIGINT | FK, Not Null | 작성자 |
     | content | VARCHAR(100) | Not Null | 내용 |
-    | created_at | DATETIME | Not Null | 생성 시각 |
-    | updated_at | DATETIME | Not Null | 수정 시각 |
-    | deleted_at | DATETIME | Null | 삭제 시각 |
+    | created_at | TIMESTAMP | Not Null | 생성 시각 |
+    | updated_at | TIMESTAMP | Not Null | 수정 시각 |
+    | deleted_at | TIMESTAMP | Null | 삭제 시각 |
     
     기능적 역할
     
@@ -574,8 +649,8 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
     | id | BIGINT | PK | 고유 식별자 |
-    | user_id | INT UNSIGNED | PK, FK | 북마크한 유저 식별자 |
-    | challenge_id | INT UNSIGNED | PK, FK | 북마크된 챌린지 식별자 |
+    | user_id | BIGINT | PK, FK | 북마크한 유저 식별자 |
+    | challenge_id | BIGINT | PK, FK | 북마크된 챌린지 식별자 |
     
     기능적 역할
     
@@ -613,7 +688,7 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
-    | id | INT UNSIGNED | PK | 고유 식별자 |
+    | id | BIGINT | PK | 고유 식별자 |
     | name | VARCHAR(20) | UNIQUE,<br>Not Null | 이름 <br>- 예: "운동", "새벽형", "집중" |
     
     기능적 역할
@@ -631,8 +706,8 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
     | id | BIGINT | PK | 고유 식별자 |
-    | tag_id | INT UNSIGNED | FK | 태그 고유 식별자 |
-    | chat_id | INT UNSIGNED | FK | 채팅방 고유 식별자 |
+    | tag_id | BIGINT | FK | 태그 고유 식별자 |
+    | chat_id | BIGINT | FK | 채팅방 고유 식별자 |
     
     기능적 역할
     
@@ -647,8 +722,8 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
     | id | BIGINT | PK | 고유 식별자 |
-    | tag_id | INT UNSIGNED | PK, FK | 태그 고유 식별자 |
-    | challenge_id | INT UNSIGNED | PK, FK | 챌린지 고유 식별자 |
+    | tag_id | BIGINT | PK, FK | 태그 고유 식별자 |
+    | challenge_id | BIGINT | PK, FK | 챌린지 고유 식별자 |
     
     기능적 역할
     
