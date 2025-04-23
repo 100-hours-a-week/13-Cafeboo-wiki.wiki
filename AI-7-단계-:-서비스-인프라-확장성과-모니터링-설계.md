@@ -128,3 +128,112 @@ Workflow:
 ```
 ![image](https://github.com/user-attachments/assets/2b5dfca6-2ca5-4bb8-9619-e343fbcf7898)
 
+---
+# 2. AI 시스템 모니터링 및 로깅 구성 방안
+
+## 모니터링 주요 지표
+
+| 분류         | 지표                      | 설명 |
+|--------------|---------------------------|------|
+| API 레벨  | 응답 시간 (Latency)       | 각 AI API 엔드포인트의 평균/최대 응답 시간 |
+| API 레벨  | 오류율 (Error Rate)       | HTTP 4xx / 5xx 응답 비율 |
+| 모델 레벨 | 추론 시간 (Inference Time) | LightGBM, fastText, OpenAI 모델 추론 시간 |
+| 시스템    | CPU 사용률                | Kubernetes Pod 단위 자원 사용량 |
+| 시스템    | GPU 사용률                | GPU Pod(module-4) 사용률 및 메모리 |
+| 큐/배치   | 큐 길이                   | module-4 리포트 생성 요청 대기 수 |
+| 사용자 행동 | 요청 수                 | 유저별/엔드포인트별 호출 빈도 |
+
+
+## 구성 툴 스택
+
+| 목적          | 도구                           | 설명 |
+|---------------|----------------------------------|------|
+| 메트릭 수집   | Prometheus                       | CPU, 메모리, 커스텀 메트릭 수집 |
+| 시각화        | Grafana                          | 대시보드 구성 |
+| GPU 모니터링  | NVIDIA DCGM Exporter             | GPU 메트릭 Prometheus로 export |
+| 로깅 수집     | Fluent Bit / Fluentd             | 로그 필터링 및 수집 |
+| 로그 저장소   | Elasticsearch                    | 로그 저장 |
+| 로그 조회     | Kibana                           | 로그 검색 및 분석 UI |
+| 트레이싱      | OpenTelemetry / Jaeger           | API 호출 흐름 추적 (A → B → C) |
+
+
+## FastAPI 지표 수집 예시 (Prometheus)
+
+```python
+from prometheus_fastapi_instrumentator import Instrumentator
+
+app = FastAPI()
+Instrumentator().instrument(app).expose(app)
+```
+
+- `/metrics` 엔드포인트 자동 생성
+- Prometheus에서 `http_server_requests_duration_seconds_bucket`, `http_server_requests_total` 등 수집
+
+
+## 모델 추론 시간 측정 (Custom Metric)
+
+```python
+from prometheus_client import Histogram
+
+MODEL_INFERENCE_TIME = Histogram("model_inference_seconds", "Model prediction time")
+
+@MODEL_INFERENCE_TIME.time()
+def predict():
+    return model.predict(input_data)
+```
+
+## GPU 메트릭 수집 (DCGM)
+
+- NVIDIA 공식 [dcgm-exporter](https://github.com/NVIDIA/dcgm-exporter) 사용
+- 주요 지표:
+  - `DCGM_FI_DEV_GPU_UTIL` (GPU 사용률)
+  - `DCGM_FI_DEV_FB_USED` (메모리 사용량)
+
+---
+
+## Grafana 대시보드 구성 예시
+
+### Dashboard 1: 응답 지연 분석
+- `/internal/ai/predict_limit` 응답 시간
+- 모델 추론 시간 (Histogram/Box Plot)
+
+### Dashboard 2: API 상태 추적
+- 5xx 오류율 증가 경고
+- 유저별 호출 건수 시계열 분석
+
+### Dashboard 3: GPU 및 자원 사용
+- module-4 GPU 활용률 (%)
+- 각 Pod CPU/메모리 사용량
+
+## 알림 및 운영 설정
+
+- Slack 또는 Webhook 알림 연동
+- 경고 예시:
+  - 오류율 5% 초과 시 경고
+  - 추론 시간 1초 초과 시 경고
+
+## Helm 기반 번들 구성
+
+- `kube-prometheus-stack` (Prometheus, Grafana, Node Exporter 포함)
+- `dcgm-exporter` (GPU 모니터링)
+- `fluent-bit` → Elasticsearch → Kibana
+- `openTelemetry-collector` → Jaeger
+
+## 예시 아키텍처 시각화
+
+```plaintext
++---------------------+       +---------------------+
+| FastAPI Endpoints   | <---> | Prometheus Metrics  |
++---------------------+       +---------------------+
+        |                               |
+        |       +-------------+         |         +----------+
+        +-----> | GPU Pod     | ------> |         | Grafana  |
+                | (module-4)  | dcgm     | <-----+ | Alerts   |
+                +-------------+         |         +----------+
+        |                               |
+        |       +-------------+         |         +----------+
+        +-----> | Batch Queue | ------> |         | Kibana   |
+                +-------------+ logs    | <-----+ | Search   |
+                                        |         +----------+
+```
+
