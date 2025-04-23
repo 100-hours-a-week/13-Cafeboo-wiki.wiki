@@ -251,6 +251,47 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
 
     추가적으로, 그래프 로딩 속도를 최적화 하고 데이터를 재사용하기 위한 목적으로도, 통계 테이블 별도로 생성하기로 하였습니다.
 
+3. 인덱싱 전략
+- **월간 통계,** **주간 통계, 일일 통계**에 인덱싱 적용
+    
+    월간 통계
+    
+    ```java
+    // 유저 아이디 기반 조회
+    CREATE INDEX idx_user_year_month 
+    ON monthly_statistics (user_id, year, month); 
+    
+    // 상위 테이블 (연간) 기반 조회
+    CREATE INDEX idx_monthly_annual
+    ON monthly_statistics (annual_statistics_id);
+    ```
+    
+    주간 통계
+    
+    ```java
+    // 유저 아이디 기반 조회
+    CREATE INDEX idx_user_year_month_week
+    ON weekly_statistics (user_id, year, month, week_num);
+    
+    // 상위 테이블 (월간) 기반 조회
+    CREATE INDEX idx_weekly_monthly
+    ON weekly_statistics (monthly_statistics_id);
+    ```
+    
+    일일 통계
+    
+    ```java
+    CREATE INDEX idx_daily_weekly
+    ON daily_statistics (weekly_statistics_id);
+    ```
+    
+    - 일일 통계는 단건 조회나 날짜 필터를 사용하지 않고, 항상 특정 주간 통계에 연관된 리스트를 조회하는 방식으로만 사용하므로, user_id 기반 인덱싱은 불필요
+    
+- 연간 통계에는 인덱싱 적용하지 않음
+    - 연간 통계 테이블은 다른 통계 테이블에 비해 데이터가 매우 적음
+    (월간 통계는 연간 통계의 12배)
+    
+    → 운영 중 `slow query log` 등의 도구를 통해 쿼리 성능 저하가 확인되면, 추후 확장 고려
 
 **향후 확장성**
 
@@ -743,3 +784,5 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
 **향후 확장성**
 
 태그 기반으로 사용자 관심 주제를 분석하거나, 인기 태그 순위 제공, 유사 태그 자동 추천 등 개인화된 탐색 및 추천 시스템으로 확장할 수 있습니다.
+
+
