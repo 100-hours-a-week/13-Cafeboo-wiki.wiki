@@ -56,7 +56,7 @@
 
 <img width="848" alt="image" src="https://github.com/user-attachments/assets/eb149c1a-57ec-41a4-88c5-19623cd6bf03" />
 
-### 2.3 GCP VM 통합 서버 스펙 (백엔드 + 프론트 + DB)
+### 2.3 GCP VM 통합 서버 스펙 (백엔드 + 프론트 + AI + DB)
 
 항목 | 추천 사양
 -- | --
