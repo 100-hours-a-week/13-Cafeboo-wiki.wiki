@@ -127,8 +127,9 @@ Workflow:
         └───────────────────────────────────────────────────────┘
 ```
 ![image](https://github.com/user-attachments/assets/2b5dfca6-2ca5-4bb8-9619-e343fbcf7898)
-
+  
 ---
+ 
 # 2. AI 시스템 모니터링 및 로깅 구성 방안
 
 ## 모니터링 주요 지표
@@ -188,8 +189,6 @@ def predict():
 - 주요 지표:
   - `DCGM_FI_DEV_GPU_UTIL` (GPU 사용률)
   - `DCGM_FI_DEV_FB_USED` (메모리 사용량)
-
----
 
 ## Grafana 대시보드 구성 예시
 
