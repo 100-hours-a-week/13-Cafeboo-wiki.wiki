@@ -26,7 +26,7 @@ Anthropic이 제안한 MCP는 모델이 외부 도구(API, DB, 문서 등)와 �
   - **Module 4: caffeine_weekly_report**
     - 외부 문서 검색 + 사용 이력 반영 + GPT 요약 처리
 
-- **MCP 작용이 가능한 모듈**
+- **MCP 적용이 가능한 모듈**
   - **Module 5: coffee_recommendation**
     - 추천 시스템과 사용자 행동 로그, 외부 API를 통합하여 고도화된 추천 가능
   - **Module 2: real_time_coffee**
