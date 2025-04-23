@@ -83,11 +83,11 @@
 - `caffeine_sensitivity`: Integer
 
 ### 조건부 필수 파라미터 (ML 모델 선택 시)
-- `total_caffeine_today`: Integer
-- `caffeine_intake_count`: Integer
-- `first_intake_hour`: Integer
-- `last_intake_hour`: Integer
-- `sleep_duration`: Float
+- `total_caffeine_today`: Number(Integer)
+- `caffeine_intake_count`: Number(Integer)
+- `first_intake_hour`: Number(Integer)
+- `last_intake_hour`: Number(Integer)
+- `sleep_duration`: Number(Float)
 - `sleep_quality`: String
 
 ### 응답
@@ -173,24 +173,24 @@
 
 ### 필수 파라미터
 - `user_id`: String
-- `current_time`: Float
-- `sleep_time`: Float
-- `caffeine_limit`: Integer
-- `current_caffeine`: Integer
-- `caffeine_sensitivity`: Integer
-- `caffeine_left`: Integer
+- `current_time`: Number(Float)
+- `sleep_time`: Number(Float)
+- `caffeine_limit`: Number(Integer)
+- `current_caffeine`: Number(Integer)
+- `caffeine_sensitivity`: Number(Integer)
+- `caffeine_left`: Number(Integer)
 - `user_id`: String
 - `model_hint`: String
 - `gender`: String
-- `age`: Integer
-- `weight`: Float
-- `height`: Integer
-- `is_smoker`: Integer
-- `take_hormonal_contraceptive`: Integer
-- `caffeine_sensitivity`: Integer
-- `target_residual_at_sleep`: Float,
-- `residual_at_sleep`: Float,
-- `planned_caffeine_intake`: Integer
+- `age`: Number(Integer)
+- `weight`: Number(Float)
+- `height`: Number(Integer)
+- `is_smoker`: Number(Integer)
+- `take_hormonal_contraceptive`: Number(Integer)
+- `caffeine_sensitivity`: Number(Integer)
+- `target_residual_at_sleep`: Number(Float),
+- `residual_at_sleep`: Number(Float),
+- `planned_caffeine_intake`: Number(Integer)
 
 ### 응답
 
@@ -323,8 +323,8 @@
   "avg_caffeine_per_day": 170,
   "recommended_daily_limit": 300,
   "percentage_of_limit": 57,
-  "highlight_day_high": "수요일 (300mg)",
-  "highlight_day_low": "금요일 (0mg)",
+  "highlight_day_high": "Wed",
+  "highlight_day_low": "Fri",
   "first_coffee_avg": "09:20",
   "last_coffee_avg": "16:45",
   "late_night_caffeine_days": 4,
@@ -335,15 +335,15 @@
 ### 필수 파라미터
 - `user_id`: String
 - `period`: String
-- `avg_caffeine_per_day`: Integer
-- `recommended_daily_limit`: Integer
-- `percentage_of_limit`: Integer
+- `avg_caffeine_per_day`: Number(Integer)
+- `recommended_daily_limit`: Number(Integer)
+- `percentage_of_limit`: Number(Integer)
 - `highlight_day_high`: String
 - `highlight_day_low`: String
 - `first_coffee_avg`: String
 - `last_coffee_avg`: String
-- `late_night_caffeine_day`: Integer
-- `over_100mg_before_sleep_days`: Integer
+- `late_night_caffeine_day`: Number(Integer)
+- `over_100mg_before_sleep_days`: Number(Integer)
 
 ### 응답
 
@@ -398,7 +398,7 @@
 ### 연동 관계
 - 사용자가 홈 화면에 진입했을 때 추천 커피를 실시간 제공하기 위해, 백엔드에서 필요시에 AI 서버에 요청하여 추천 결과를 미리 생성한다
 - 생성된 결과를 db에 미리 저장해두고 사용자 홈 진입시 빠르게 조회된다
-- 초반에는 rule기반, 추후에는 클러스터링을 통해 추천을 제공한다
+- 초반에는 rule기반, 추후에는 클러스터링을 통해 추천을 제공한다(고도화시 Ranker 모델 적용)
 
 
 
@@ -412,7 +412,7 @@
   "user_features": {
     "caffeine_sensitivity": 80,
     "average_sleep_duration": 5.5,
-    "prefers_decaf": true
+    "drink_frequency": ["아메리카노", "라떼", "콜드브루"]
   }
 }
 
@@ -461,6 +461,17 @@
 }
 
 ```
+
+### 필수 파라미터
+Rule기반일때
+- `user_id`: String
+- `user_features.caffeine_sensitivity`: Number(Integer)
+- `user_features.average_sleep_duration`: Number(Float)
+- `user_features.drink_frequency`: Array<String>
+
+
+
+
 
 ### 응답
 
