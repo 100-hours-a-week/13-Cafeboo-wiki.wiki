@@ -126,4 +126,5 @@ Workflow:
         │                   [module-4 pod - GPU]                │
         └───────────────────────────────────────────────────────┘
 ```
+![image](https://github.com/user-attachments/assets/2b5dfca6-2ca5-4bb8-9619-e343fbcf7898)
 
