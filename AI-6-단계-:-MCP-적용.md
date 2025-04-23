@@ -42,8 +42,8 @@ Anthropic이 제안한 MCP는 모델이 외부 도구(API, DB, 문서 등)와 �
 
 ---
 
-# Module 4에 MCP를 적용해보는 예제
-## Module 5 + 외부 음료 정보 기반 MCP 적용 예제
+## Module 5에 MCP를 적용해보는 예제
+Module 5 + 외부 음료 정보 기반 MCP 적용 예제
 
 ## 목적
 
