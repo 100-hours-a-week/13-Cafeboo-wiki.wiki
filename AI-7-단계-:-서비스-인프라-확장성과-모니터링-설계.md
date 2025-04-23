@@ -141,8 +141,8 @@ Workflow:
 | 모델 레벨 | 추론 시간 (Inference Time) | LightGBM, fastText, OpenAI 모델 추론 시간 |
 | 시스템    | CPU 사용률                | Kubernetes Pod 단위 자원 사용량 |
 | 시스템    | GPU 사용률                | GPU Pod(module-4) 사용률 및 메모리 |
-| 큐/배치   | 큐 길이                   | module-4 리포트 생성 요청 대기 수 |
-| 사용자 행동 | 요청 수                 | 유저별/엔드포인트별 호출 빈도 |
+| 배치/큐 지표 | 리포트 큐 길이, 작업 성공/실패 건수      | batch 안정성 모니터링 |
+| 사용자 지표  | 요청 수, 엔드포인트별 호출 건수         | UX 개선 및 트래픽 분포 파악 |
 
 
 ## 구성 툴 스택
@@ -158,51 +158,39 @@ Workflow:
 | 트레이싱      | OpenTelemetry / Jaeger           | API 호출 흐름 추적 (A → B → C) |
 
 
-## FastAPI 지표 수집 예시 (Prometheus)
+## FastAPI 지표 수집  (Prometheus)
+### 메트릭 수집
 
-```python
-from prometheus_fastapi_instrumentator import Instrumentator
+| 구성 요소                | 설명 |
+|--------------------------|------|
+| `prometheus_fastapi_instrumentator` | FastAPI 요청/응답 메트릭 자동 수집 |
+| `prometheus_client.Histogram`       | 모델 추론 시간 수동 수집 |
+| `DCGM Exporter`                     | NVIDIA GPU 메트릭 수집 |
+| `Node Exporter`                     | 시스템 자원 (CPU/MEM) 수집 |
 
-app = FastAPI()
-Instrumentator().instrument(app).expose(app)
-```
+### 로그 수집
 
-- `/metrics` 엔드포인트 자동 생성
-- Prometheus에서 `http_server_requests_duration_seconds_bucket`, `http_server_requests_total` 등 수집
+| 대상 모듈     | 방식                                |
+|----------------|--------------------------------------|
+| module-1 ~ 5    | Python logging + stdout → Fluent Bit |
+| Batch Server    | stderr 로그 수집 or Job 로그 export |
+| FastAPI 라우터  | custom middleware 로깅 추가 가능     |
 
-
-## 모델 추론 시간 측정 (Custom Metric)
-
-```python
-from prometheus_client import Histogram
-
-MODEL_INFERENCE_TIME = Histogram("model_inference_seconds", "Model prediction time")
-
-@MODEL_INFERENCE_TIME.time()
-def predict():
-    return model.predict(input_data)
-```
 
 ## GPU 메트릭 수집 (DCGM)
-
 - NVIDIA 공식 [dcgm-exporter](https://github.com/NVIDIA/dcgm-exporter) 사용
 - 주요 지표:
   - `DCGM_FI_DEV_GPU_UTIL` (GPU 사용률)
   - `DCGM_FI_DEV_FB_USED` (메모리 사용량)
 
 ## Grafana 대시보드 구성 예시
-
-### Dashboard 1: 응답 지연 분석
-- `/internal/ai/predict_limit` 응답 시간
-- 모델 추론 시간 (Histogram/Box Plot)
-
-### Dashboard 2: API 상태 추적
-- 5xx 오류율 증가 경고
-- 유저별 호출 건수 시계열 분석
-
-### Dashboard 3: GPU 및 자원 사용
-- module-4 GPU 활용률 (%)
-- 각 Pod CPU/메모리 사용량
+| 패널 이름             | 내용 |
+|------------------------|------|
+| Module 응답 시간      | 각 module별 95th/99th percentile 응답 시간 |
+| API 오류율          | 4xx, 5xx 비율 추이 |
+| GPU 사용량           | module-4의 GPU 사용률 및 memory 사용량 |
+| 리포트 처리 상태     | module-4의 리포트 성공/실패 비율 |
+| 사용자 트래픽        | 요청 수, 피크 시간, 인기 엔드포인트 |
 
 ## GCP + Grafana 기반 AI 시스템 모니터링 구성 정리
 
@@ -265,12 +253,59 @@ def predict():
 - GCP 기본 서비스 + Grafana 연동을 통해 **효율적 시각화 및 운영 체계 구축 가능**
 - GKE, Cloud Run 등 GCP 인프라 전반에 활용 가능
 
+## Prometheus + Grafana 퍼센타일 응답 시간 시각화 구성
+HTTP 요청의 응답 시간을 측정하기 위한 **Histogram** 메트릭
+- `http_request_duration_seconds_bucket`
+- `http_request_duration_seconds_sum`
+- `http_request_duration_seconds_count`
+
+### Grafana 패널 구성
+
+| 섹션               | 설명 |
+|--------------------|------|
+| 응답 지연 분석      | 평균, 95%, 99% 응답 시간 추이 |
+| 느린 경로 추적      | `/predict_limit`, `/recommend` 별 지연 |
+| 사용자 체감 지연 비교 | 평균 vs 99퍼센타일 비교 그래프 |
+
+### Grafana JSON Snippet 예시
+```json
+{
+  "title": "99th Percentile Latency",
+  "type": "timeseries",
+  "targets": [
+    {
+      "expr": "histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m]))",
+      "legendFormat": "99th percentile",
+      "interval": ""
+    }
+  ],
+  "fieldConfig": {
+    "defaults": {
+      "unit": "ms"
+    }
+  }
+}
+```
+> 위 JSON은 Grafana에서 `Dashboard → Import → Paste JSON`으로 사용 가능
+
+### 유의
+- Histogram 메트릭이 먼저 애플리케이션에서 정의
+- `prometheus_fastapi_instrumentator`, `prometheus_flask_exporter` 등을 통해 수집
+- `rate()`의 윈도우는 요청 수에 따라 `1m`, `5m`, `10m` 등으로 조절
 
 ## 알림 및 운영 설정
 - Slack 또는 Webhook 알림 연동
 - 경고 예시:
   - 오류율 5% 초과 시 경고
   - 추론 시간 1초 초과 시 경고
+
+| 조건                          | 알림 채널 |
+|-------------------------------|------------|
+| 응답 시간 99% > 1.5초         | Slack      |
+| GPU 사용률 > 90%              | Email      |
+| 리포트 실패율 > 5%            | Slack + PagerDuty |
+| 5xx 오류율 > 2% (5분 평균)     | Slack      |
+
 
 ## Helm 기반 번들 구성
 - `kube-prometheus-stack` (Prometheus, Grafana, Node Exporter 포함)
@@ -295,4 +330,5 @@ def predict():
                 +-------------+ logs    | <-----+ | Search   |
                                         |         +----------+
 ```
+
 
