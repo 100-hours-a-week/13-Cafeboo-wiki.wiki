@@ -91,7 +91,7 @@
 | 카페인 권장량 예측       | LightGBM Regressor          | 신체 정보 기반 회귀           |
 | 실시간 섭취 가능 여부    | LightGBM Classifier         | 분류 기반 판단                |
 | 게시글/채팅 검열         | fastText                    | 텍스트 유해성 필터링          |
-| 주간 리포트 생성         | GPT-3.5 + LangChain RAG     | 주간 데이터 → 자연어 요약     |
+| 주간 리포트 생성         | OpenChat 3.5 + LangChain RAG     | 주간 데이터 → 자연어 요약     |
 | 커피 추천                | LightGBM Ranker             | 사용자 선호 기반 랭킹         |
 
 
