@@ -1,1 +1,129 @@
-개발 환경에서 성공적으로 동작한 모델 기반 서비스라도, 실제 사용자 트래픽을 처리하려면 확장성과 안정성을 갖춘 인프라 설계가 필요하다. 확장성은 서비스가 증가하는 요청 부하를 감당할 수 있게 하는 능력으로, 이를 위해 컨테이너화, 오토스케일링, 부하 분산(load balancing) 등의 기술을 활용한다. 또한 시스템 안정성을 위해 장애 발생 시 복구 전략과 성능 모니터링 체계를 마련해야 한다. 만약 이러한 인프라 고려 없이 서비스를 운영하면, 소수의 동시 요청에도 응답 지연이나 오류가 발생할 수 있고, 문제 발생 시 원인을 파악하지 못해 장기적인 서비스 운영에 차질을 빚게 된다. 따라서 서비스 운영 단계에서는 배포 환경에서의 구조적인 확장성 확보와 모니터링을 통한 실시간 가시성 확보가 필수적이다.
+# 1. 확장성 적용 방안
+서비스 사용량 증가 시 요청 부하를 감당하기 위한 **컨테이너화**, **오토스케일링**, **부하 분산** 등을 적용한 구조입니다.
+
+##  1. 컨테이너화 (Containerization)
+- 각 모듈 및 API 서버는 Docker 컨테이너로 구성
+- `Dockerfile`을 각 기능별로 작성 (예: module-1, module-4 등)
+
+
+## 2. Kubernetes 클러스터 구성
+
+```plaintext
+[ Load Balancer (Ingress) ]
+            ↓
+[ FastAPI Gateway (Router) ]
+            ↓
++----------------------------------------------+
+|              Kubernetes Cluster              |
+|                                              |
+|  [module-1 pod]  [module-2 pod]              |
+|  [module-3 pod]  [module-5 pod]              |
+|  [postgres pod]  [vector DB pod]             |
+|                                              |
+|  GPU Node Pool:                              |
+|    [module-4 pod - LLM+RAG (GPU)]            |
++----------------------------------------------+
+```
+
+## 3. 부하 분산 (Load Balancing)
+- **NGINX Ingress Controller** 또는 **Istio**
+- FastAPI의 라우팅 구조와 연계
+  - `/internal/ai/predict_limit` → module-1
+  - `/internal/ai/coffee_recommend` → module-5
+
+## 4. 오토스케일링 (Auto Scaling)
+- Kubernetes HPA (Horizontal Pod Autoscaler) 사용
+- CPU 사용률 또는 사용자 요청 수(QPS) 기준으로 스케일 조정
+
+예시 (module-5):
+
+```yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: module-5-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: module-5
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+```
+
+## 5. 비동기 및 배치 처리 (Batch/Queue)
+- `module-4`: 주간 리포트 생성을 위한 **비동기 큐 처리**
+- Celery + Redis, 또는 Kubernetes CronJob 사용
+- 비동기 처리를 통해 메인 API 서버 부하 분산
+
+## 6. GPU 리소스 할당 (GPU Node Pool)
+- LLM 기반 모듈(`module-4`)은 GPU 노드에 배치
+- Taints & Tolerations 혹은 `nodeSelector`로 GPU 전용 스케줄링 설정
+
+```yaml
+spec:
+  containers:
+  - name: module-4
+    resources:
+      limits:
+        nvidia.com/gpu: 1
+  nodeSelector:
+    accelerator: nvidia
+```
+
+## 7. CI/CD 파이프라인
+- GitHub Actions로 코드 푸시 시 자동 빌드
+- ArgoCD 또는 Tekton을 통한 배포 자동화
+
+Workflow:
+1. Git push → GitHub Actions
+2. Docker Image Build & Push
+3. ArgoCD가 이미지 변경 감지 → 자동 배포
+
+## 8. 모니터링 & 로깅
+- **Prometheus + Grafana**: 메트릭 수집 및 대시보드 시각화
+- **ELK Stack** (ElasticSearch + Logstash + Kibana): 로그 수집 및 조회
+- 장애 대응 및 트래픽 분석에 유용
+
+## 기술 스택 요약
+
+| 목적               | 기술 스택                          |
+|--------------------|-------------------------------------|
+| 컨테이너화         | Docker                              |
+| 오케스트레이션     | Kubernetes                          |
+| API 서비스         | FastAPI                             |
+| 부하 분산          | NGINX Ingress, Istio                |
+| 오토스케일링       | HPA, KEDA                           |
+| 배치/비동기 작업   | Celery + Redis, Kubernetes CronJob  |
+| GPU 할당           | Nvidia GPU Operator                 |
+| CI/CD              | GitHub Actions + ArgoCD             |
+| 모니터링           | Prometheus + Grafana                |
+| 로깅               | ELK Stack (ElasticSearch 등)        |
+
+---
+
+## 시각화 다이어그램 요약
+
+```plaintext
+            ┌──────────────┐
+            │ LoadBalancer │
+            └─────┬────────┘
+                  │
+        ┌─────────▼──────────┐
+        │   FastAPI Gateway  │
+        └─────────┬──────────┘
+                  │
+        ┌─────────▼──────────── Kubernetes Cluster ─────────────┐
+        │  [module-1 pod]   [module-2 pod]   [module-3 pod]     │
+        │  [module-5 pod]   [postgres pod]   [vector DB pod]    │
+        │                   [module-4 pod - GPU]                │
+        └───────────────────────────────────────────────────────┘
+```
+
