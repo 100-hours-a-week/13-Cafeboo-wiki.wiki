@@ -500,7 +500,8 @@ ROLLBACK_FILE="~/db_backups/cafeboo_db_2024-04-21-15:30:00.dump"
 PGPASSWORD=YOUR_PASSWORD pg_restore -U postgres -d cafeboo_db -c $ROLLBACK_FILE
 
 # 3. PostgreSQL 재시작
-sudo systemctl restart postgresql```
+sudo systemctl restart postgresql
+```
 ### 3.9 배포 체크리스트
 
 단계 | 항목 | 설명 | 담당자
