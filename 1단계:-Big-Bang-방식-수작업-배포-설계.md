@@ -56,25 +56,83 @@
 
 <img width="471" alt="image" src="https://github.com/user-attachments/assets/97379985-e74d-484b-9401-c1ab98c1524d" />
 
-### 2.3 GCP VM 인스턴스 스펙
+### 2.3 GCP VM 통합 서버 스펙 (백엔드 + 프론트 + DB)
 
-| 항목       | 추천 사양                          |
-|------------|-------------------------------------|
-| 머신 타입  | e2-standard-4 (vCPU 4, RAM 16GB)    |
-| 운영체제   | Ubuntu 22.04 LTS                    |
-| 외부 IP    | 고정 IP(Static IP) 할당            |
-| 방화벽     | 80/443 포트 오픈, SSH(22), DB 포트는 내부에서만 허용 |
+항목 | 추천 사양
+-- | --
+머신 타입 | e2-standard-4 (vCPU 4, RAM 16GB)
+운영체제 | Ubuntu 22.04 LTS
+디스크 | 100GB Balanced Persistent Disk (SSD)
+외부 IP | 고정 IP(Static IP) 할당
+방화벽 | 80/443 (웹), 22 (SSH), DB 포트는 내부만 허용
 
-####  왜 이 구성이 좋은가요?
 
-- `e2-standard-4`는 vCPU 4개, RAM 16GB 구성으로:
-  - Spring Boot + AI 서버 + DB를 동시에 실행해도 충분히 여유 있음
-  - 학습/개발용 또는 MVP 운영까지 가능
+####  2.3.1 왜 이 구성이 좋은가요?
 
-- **100GB SSD**:
-  - 모델 파일, 빌드 아티팩트, DB 데이터를 저장할 여유 공간 확보
+- e2-standard-4 :
 
-- **비용**: 월 약 60~80달러 수준
+ 비용 효율적인 VM 타입 중 하나 
+ vCPU 4개 / RAM 16GB로 Spring Boot + Nginx/React + MySQL 등 동시 구동 가능
+
+- 100GB SSD :
+
+OS + 프로젝트 빌드 파일 + 로그 + DB 데이터까지 충분히 저장 가능
+- 고정 IP :
+
+ 프론트/백엔드 접속을 위한 도메인 연결에 필수
+- 방화벽 제한 :
+
+DB 포트(예: 3306)는 외부에서 막고 내부 요청만 허용하면 보안 강화
+
+#### 2.3.2 비용
+
+항목 | 월 예상 비용
+-- | --
+VM (e2-standard-4) | 약 50~70 USD/월
+디스크 | 약 8~12 USD/월
+고정 IP | 약 3 USD/월 (할당만 하고 사용 안 하면 더 나감)
+합계 | 약 60~85 USD/월 수준
+
+
+### 2.4 GCP GPU 인스턴스 스펙
+
+항목 | 추천 사양
+-- | --
+머신 타입 | n1-standard-4 (vCPU 4, RAM 15GB)
+GPU | NVIDIA T4 1개
+운영체제 | Ubuntu 22.04 LTS
+디스크 | 100GB Balanced Persistent Disk (SSD)
+외부 IP | 없음 (내부 통신 전용, Compute Engine만 접근)
+방화벽 | Compute Engine → GPU 포트만 허용 (예: 5000)
+
+#### 2.4.1 왜 이 구성이 좋은가요?
+
+- NVIDIA T4 GPU:
+
+추론(inference)용으로 적합, 비용 대비 성능 우수
+TensorRT 최적화나 PyTorch, TensorFlow 모두 지원
+
+- n1-standard-4:
+
+T4 GPU 1개를 붙이기에 적절한 머신 타입 (권장 vCPU ≥ 4)
+
+- 내부 통신 전용 구성:
+
+외부 노출 없이 Compute Engine 백엔드에서만 접근 가능
+보안 강화 + 외부 IP 비용 절약
+
+#### 2.4.2 비용
+
+
+항목 | 월 예상 비용 (서울 리전 기준, On-Demand 기준)
+-- | --
+GPU (T4 1개) | 약 45~60 USD/월 (24시간 사용 기준)
+n1-standard-4 | 약 110~120 USD/월
+디스크 + 네트워크 | 약 10~20 USD/월
+합계 | 약 170~200 USD/월
+
+#### 2.4.3 서비스 도입 이유
+
 
 
 ## 3. 배포 절차 설명서
