@@ -75,12 +75,12 @@
 - `user_id`: String
 - `model_hint`: String
 - `gender`: String
-- `age`: Integer
-- `weight`: Float
-- `height`: Integer
-- `is_smoker`: Integer
-- `take_hormonal_contraceptive`: Integer
-- `caffeine_sensitivity`: Integer
+- `age`: Number(Integer)
+- `weight`: Number(Float)
+- `height`: Number(Integer)
+- `is_smoker`: Number(Integer)
+- `take_hormonal_contraceptive`: Number(Integer)
+- `caffeine_sensitivity`: Number(Integer)
 
 ### 조건부 필수 파라미터 (ML 모델 선택 시)
 - `total_caffeine_today`: Number(Integer)
