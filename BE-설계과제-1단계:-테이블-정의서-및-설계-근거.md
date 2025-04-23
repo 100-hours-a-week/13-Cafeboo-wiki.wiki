@@ -143,7 +143,6 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
     | id | BIGINT | PK | 고유 식별자 |
-    | user_id | BIGINT | FK, Not null | 유저  |
     | weekly_statistics_id | BIGINT | FK, Not null | 상위 주간 통계 |
     | date | DATE | Not null | 날짜 |
     | total_caffeine | FLOAT | Not null | 일일 총 섭취량 (mg) |
