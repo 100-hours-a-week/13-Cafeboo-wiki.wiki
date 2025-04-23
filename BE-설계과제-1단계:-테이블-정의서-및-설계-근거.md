@@ -167,11 +167,12 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
     | user_id | BIGINT | FK, Not null | 유저  |
     | monthly_statistics_id | BIGINT | FK, Not null | 상위 월간 통계 |
     | year | INTEGER | Not null | 연<br>    - 범위: `2025` ~ |
-    | month | TINYINT | Not null | 월<br>    - 범위: `1` ~ `12` |
-    | week_index | TINYINT | Not null | 주<br>    - 범위: `1` ~ `6` |
+    | month | INTEGER | Not null | 월<br>    - 범위: `1` ~ `12` |
+    | week_index | INTEGER | Not null | 주<br>    - 범위: `1` ~ `6` |
     | total_caffeine | FLOAT | Not null | 주 총 섭취량 (mg) |
     | daily_caffeine_avg | FLOAT | Not null | 일평균 섭취량(mg) |
-    | over_intake_days | TINYINT | Not null | 초과 섭취일 수 |
+    | over_intake_days | INTEGER | Not null | 초과 섭취일 수 |
+    | ai_message | TEXT | Null | AI 생성 메세지 |
     | created_at  | TIMESTAMP | Not null | 생성 시각 |
     | updated_at | TIMESTAMP | Not null | 수정 시각 |
     | deleted_at | TIMESTAMP | Null | 삭제 시각 |
@@ -192,9 +193,10 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
     | user_id | BIGINT | FK, Not null | 유저  |
     | annual_statistics_id | BIGINT | FK, Not null | 유저  |
     | year | INTEGER | Not null | 연<br>    - 범위: `2020` ~ 현재 연도 |
-    | month | TINYINT | Not null | 월<br>    - 범위: `1` ~ `12` |
+    | month | INTEGER | Not null | 월<br>    - 범위: `1` ~ `12` |
     | total_caffeine | FLOAT | Not null | 월 총 섭취량 |
     | weekly_caffeine_avg | FLOAT | Not null | 주평균 섭취량(mg) |
+    | ai_message | TEXT | Null | AI 생성 메세지 |
     | created_at  | TIMESTAMP | Not null | 생성 시각 |
     | updated_at | TIMESTAMP | Not null | 수정 시각 |
     | deleted_at | TIMESTAMP | Null | 삭제 시각 |
@@ -218,6 +220,7 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
     | monthly_caffeine_avg | FLOAT | Not null | 연평균 섭취량(mg) |
     | jan_caffeine<br>feb_caffeine<br>mar_caffeine<br>apr_caffeine<br> may_caffeine<br> jun_caffeine<br>jul_caffeine<br>aug_caffeine<br>seb_caffeine<br>oct_caffeine<br>nov_caffeine<br>dec_caffeine | FLOAT | Not null | 월별 섭취량
     (1~12월 까지) |
+    | ai_message | TEXT | Null | AI 생성 메세지 |
     | created_at  | TIMESTAMP | Not null | 생성 시각 |
     | updated_at | TIMESTAMP | Not null | 수정 시각 |
     | deleted_at | TIMESTAMP | Null | 삭제 시각 |
@@ -409,7 +412,7 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     | --- | --- | --- | --- |
     | user_id | BIGINT | PK, FK | 유저 고유 식별자 |
     | target_date | DATE | Not Null | 기준 날짜 |
-    | hour | TINYINT | Not Null | 시각 |
+    | hour | INTEGER | Not Null | 시각 |
     | residue_amount_mg | FLOAT | Not Null | 잔존량 |
     | created_at | TIMESTAMP | Not Null | 생성 시각 |
     | updated_at | TIMESTAMP | Not Null | 수정 시각 |
