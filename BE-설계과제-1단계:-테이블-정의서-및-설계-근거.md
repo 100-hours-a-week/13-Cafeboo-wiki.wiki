@@ -236,6 +236,7 @@ Users 테이블을 중심으로 한 1:1 테이블 분리 전략
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
     | id | INT UNSIGNED | PK | 고유 식별자 |
+    | dirnk_id | INT UNSIGNED | FK | 음료 고유 식별자 | 
     | size | VARCHAR(15) | NOT NULL | 크기<br> - 값: `small`, `medium`, `large`, `extra large` |
     | capacity_ml | INTEGER | NOT NULL | 용량 |
     | caffeine_mg | FLOAT | NOT NULL | 카페인 함량 |
@@ -499,7 +500,7 @@ Drinks 테이블을 중심으로 한 테이블 분리 전략
     | 컬럼명 | 타입 | 제약조건 | 설명 |
     | --- | --- | --- | --- |
     | id | INT UNSIGNED | PK  | 고유 식별자 |
-    | created_by | INT UNSIGNED | FK, Not Null | 생성자 |
+    | user_id | INT UNSIGNED | FK, Not Null | 생성자 |
     | name | VARCHAR(25) | Not Null | 이름 |
     | goal | VARCHAR(50) | Not Null | 목표 |
     | reward | INTEGER | Not Null | 리워드 커피콩<br>- 기본값: `0` |
