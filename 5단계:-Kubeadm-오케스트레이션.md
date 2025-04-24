@@ -60,14 +60,14 @@ Worker Node는 애플리케이션(Pod)이 실제로 배포되고 실행되는 �
 
 ### 3.2 서비스 배포 단위
 
-| 서비스 | 배포 리소스 | 외부 접근 | 내부 호출 | 확장 전략 |
-|--------|--------------|------------|------------|------------|
-| Chat   | Deployment + Service + Ingress + HPA | O | X | CPU 기반 HPA |
-| BE     | Deployment + Service + Ingress + HPA | O | O (→ AI) | CPU 기반 HPA |
-| AI     | Deployment + Service + HPA | X | O (BE만 접근) | CPU 기반 HPA |
-| **Redis**     | StatefulSet + SVC | Pub/Sub 및 세션 캐시 저장소 |
-| **Kafka**     | StatefulSet + SVC | 채팅 메시지 큐 처리. 로그도 가능 |
-| **Zookeeper** | StatefulSet       | Kafka 메타데이터 관리. Kafka와 직접 연결됨 |
+| 서비스        | 배포 리소스                        | 외부 접근 | 내부 호출 대상 또는 주체         | 확장 전략       |
+|---------------|------------------------------------|------------|----------------------------------|------------------|
+| **Chat**      | Deployment + Service + Ingress + HPA | O          | Redis, Kafka                     | CPU 기반 HPA     |
+| **BE**        | Deployment + Service + Ingress + HPA | O          | AI                               | CPU 기반 HPA     |
+| **AI**        | Deployment + Service + HPA          | X          | X        | CPU 기반 HPA     |
+| **Redis**     | StatefulSet + Service               | X          | Chat에서 Pub/Sub, 캐시로 사용   | 수동 스케일, 고정 replica |
+| **Kafka**     | StatefulSet + Service               | X          | Chat에서 메시지 발행, Kafka ↔ Zookeeper | 수동 스케일, 고정 replica |
+| **Zookeeper** | StatefulSet                         | X          | Kafka 브로커가 직접 연결         | 수동 스케일, 고정 replica |
 
 
 ### 3.3 롤링 업데이트 전략
