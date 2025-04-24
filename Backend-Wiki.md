@@ -137,9 +137,9 @@ deploy |
 <br />
 
 ## API
-1. [API 인증 흐름](API 인증 흐름 링크)
-2. [API 응답 규격](응답 규격 링크)
-3. [에러 메세지 목록](에러 목록 링크)
+1. [API 명세서](https://docs.google.com/spreadsheets/d/1RKEnKIWXmOFXtDtlUwP9PyojfvSetYtsewXKscBpKx4/edit?gid=1878554884#gid=1878554884)
+2. [API 명세서: 노션으로 보기](https://www.notion.so/API-1d9b43be904c80b0a297f291e08ac80b)
+3. [REST API Best Practices – 실무에서 살아남는 설계 원칙](https://www.notion.so/REST-API-Best-Practices-1ddb43be904c8003a3ebd6f65d648274)
 
 <br />
 
