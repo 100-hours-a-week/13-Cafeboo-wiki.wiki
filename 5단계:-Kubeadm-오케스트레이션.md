@@ -50,7 +50,8 @@ Worker Node는 애플리케이션(Pod)이 실제로 배포되고 실행되는 �
 
 ## 3. 오케스트레이션 설계
 ### 3.1 오케스트레이션 다이어그램
-<img width="737" alt="image" src="https://github.com/user-attachments/assets/063b22fd-27e5-4f42-ae72-c88f7e11f3b9" />
+<img width="744" alt="image" src="https://github.com/user-attachments/assets/4580af4b-77db-4e34-a962-dbb0a505e23a" />
+
 
 - 외부 요청은 HTTPS Load Balancer → Ingress → Chat/Web로 전달
 - 내부 통신은 ClusterIP 기반 서비스 간 도메인 이름으로 연결 (CoreDNS + kube-proxy)
