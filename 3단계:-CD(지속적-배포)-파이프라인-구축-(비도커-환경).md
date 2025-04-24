@@ -54,7 +54,7 @@ MVP 단계에서는 기능 개발 속도가 중요했기 때문에 .jar 파일�
   - SSH, scp 등을 통해 간편하게 원격 배포 자동화 가능  
   - CI와 동일한 환경에서 무리 없이 연결 가능  
 
-### 2.2 CI 파이프라인 다이어그램
+### 2.2 CD 파이프라인 다이어그램
 
 <img width="648" alt="image" src="https://github.com/user-attachments/assets/bc6df4cf-9e0a-46f2-b28f-51cc66feb8f1" />
 
