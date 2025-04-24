@@ -139,7 +139,7 @@ deploy |
 ## API
 1. [API 명세서](https://docs.google.com/spreadsheets/d/1RKEnKIWXmOFXtDtlUwP9PyojfvSetYtsewXKscBpKx4/edit?gid=1878554884#gid=1878554884)
 2. [API 명세서: 노션으로 보기](https://www.notion.so/API-1d9b43be904c80b0a297f291e08ac80b)
-3. [REST API Best Practices – 실무에서 살아남는 설계 원칙](https://www.notion.so/REST-API-Best-Practices-1ddb43be904c8003a3ebd6f65d648274)
+3. [REST API Best Practices – 실무에서 살아남는 설계 원칙](https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/BE-%EC%84%A4%EA%B3%84%EA%B3%BC%EC%A0%9C-2%EB%8B%A8%EA%B3%84:-REST-API-Best-Practices-%E2%80%93-%EC%8B%A4%EB%AC%B4%EC%97%90%EC%84%9C-%EC%82%B4%EC%95%84%EB%82%A8%EB%8A%94-%EC%84%A4%EA%B3%84-%EC%9B%90%EC%B9%99)
 
 <br />
 
