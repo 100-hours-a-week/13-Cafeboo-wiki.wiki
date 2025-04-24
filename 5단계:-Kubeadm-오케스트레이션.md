@@ -3,7 +3,6 @@
 ## 1. Kubeadm 도입 필요성
 
 ## 2. 클러스터 설계 (Infra)
-***
 
 ### 2.1 노드 구성
 <img width="457" alt="image" src="https://github.com/user-attachments/assets/d2d9b37c-6ec9-405b-bdd0-96cd4cccbe07" />
