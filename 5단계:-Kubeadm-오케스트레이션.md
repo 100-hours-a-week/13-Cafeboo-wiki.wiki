@@ -56,6 +56,7 @@ Worker Node는 애플리케이션(Pod)이 실제로 배포되고 실행되는 �
 - 외부 요청은 HTTPS Load Balancer → Ingress → Chat/Web로 전달
 - 내부 통신은 ClusterIP 기반 서비스 간 도메인 이름으로 연결 (CoreDNS + kube-proxy)
 - ArgoCD는 GitOps 방식으로 배포 선언을 감지하고 클러스터 상태를 동기화함
+- Kafka, Redis, Zookeeper는 StatefulSet으로 구성되어 안정적인 상태 유지가 가능하며, Chat 서버와 연동
 
 ### 3.2 서비스 배포 단위
 
@@ -64,6 +65,10 @@ Worker Node는 애플리케이션(Pod)이 실제로 배포되고 실행되는 �
 | Chat   | Deployment + Service + Ingress + HPA | O | X | CPU 기반 HPA |
 | BE     | Deployment + Service + Ingress + HPA | O | O (→ AI) | CPU 기반 HPA |
 | AI     | Deployment + Service + HPA | X | O (BE만 접근) | CPU 기반 HPA |
+| **Redis**     | StatefulSet + SVC | Pub/Sub 및 세션 캐시 저장소 |
+| **Kafka**     | StatefulSet + SVC | 채팅 메시지 큐 처리. 로그도 가능 |
+| **Zookeeper** | StatefulSet       | Kafka 메타데이터 관리. Kafka와 직접 연결됨 |
+
 
 ### 3.3 롤링 업데이트 전략
 
@@ -78,14 +83,16 @@ strategy:
 
 ### 3.4 장애 대응 정책
 
-- 모든 Pod는 restartPolicy: Always로 설정되어 있으며, CrashLoopBackOff 상황에서도 kubelet에 의해 자동 재시작됩니다.
-- Node 장애 발생 시 ReplicaSet은 남은 노드에 Pod를 재스케줄하여 서비스 연속성을 보장합니다.
-- 서비스는 최소 2개 이상의 Replica로 운영되어 단일 Pod 장애 시에도 정상 동작 가능
-
+- **Deployment 기반 서비스(Chat, BE, AI)** 는 `restartPolicy: Always`로 설정되어 있으며,  
+  Pod가 `CrashLoopBackOff` 상태가 되더라도 `kubelet`에 의해 자동으로 재시작됩니다.
+- **HPA(Horizontal Pod Autoscaler)** 가 연동되어 있어, 트래픽 부하에 따라 자동으로 Replica 수를 조절하며,  
+  최소 2개 이상의 Pod로 구성하여 단일 Pod 장애 시에도 서비스가 유지됩니다.
+- **StatefulSet 기반 서비스(Redis, Kafka, Zookeeper)** 는 각 Pod가 고유 이름과 PVC를 가지므로,  
+  재시작 시에도 동일한 네트워크 ID 및 저장소를 유지하며 상태 복구가 가능합니다.
 
 ## 4. CD 파이프라인
 
-본 프로젝트는 **ArgoCD 기반 GitOps 방식**과 **GitHub Actions CI 연동**,  
+본 프로젝트는 **ArgoCD 기반 GitOps 방식** 과 **GitHub Actions CI 연동**,  
 그리고 **Helm Chart 기반의 선언형 배포**로 구성된 CI/CD 파이프라인을 사용합니다.
 
 백엔드 및 AI 서버는 Kubernetes 환경에서 동작하며,  
