@@ -3,17 +3,136 @@
 ## 1. Kubeadm 도입 필요성
 
 ## 2. 클러스터 설계 (Infra)
+***
+
 ### 2.1 노드 구성
 <img width="457" alt="image" src="https://github.com/user-attachments/assets/d2d9b37c-6ec9-405b-bdd0-96cd4cccbe07" />
 
-### 2.2 네트워크 구성
+#### 🔹 Control Plane
 
-## 3. 오케스트레이션 설계 (pod 운영)
+Control Plane은 클러스터의 상태를 관리하고, 워커 노드에 대한 스케줄링 및 조율을 수행하는 핵심 컴포넌트들로 구성됩니다. **HA(고가용성)** 확보를 위해 3개의 Control Plane 노드로 구성되어 있습니다.
+
+| 구성 요소           | 역할 |
+|--------------------|------|
+| `etcd`             | 클러스터 상태 저장 (key-value store) |
+| `kube-apiserver`   | 클러스터의 중앙 API 인터페이스 |
+| `scheduler`        | 새로운 Pod의 적절한 노드를 선택 |
+| `controller-manager` | ReplicaSet, Node 상태 등 다양한 컨트롤러 실행 |
+
+모든 Control Plane 컴포넌트는 서로 통신하며, `kube-apiserver`를 중심으로 API 요청이 처리됩니다.
+
+#### 🔹 Worker Node
+
+Worker Node는 애플리케이션(Pod)이 실제로 배포되고 실행되는 실행 단위이며,  
+다음과 같은 핵심 컴포넌트를 통해 운영됩니다.
+
+| 구성 요소    | 역할 |
+|-------------|------|
+| `kubelet`   | Control Plane과 통신하며, 해당 노드의 컨테이너 상태를 관리 |
+| `kube-proxy`| 서비스 트래픽을 클러스터 내 적절한 Pod로 전달 (IPVS 또는 iptables 기반) |
+| `Pod`       | 사용자 서비스(Chat, Web, AI 등)가 실행되는 컨테이너 집합 |
+
+
+#### 🔹 Cluster Autoscaler
+
+- 워커 노드는 **GCP의 Managed Instance Group(MIG)**에 구성되어 있으며,  
+  **Cluster Autoscaler**와 연동되어 **CPU/메모리 부하 또는 HPA 확장에 따라 자동으로 스케일링**됩니다.
+- AI, Web, Chat 서비스의 부하에 따라 노드 수가 유동적으로 증가/감소하며,  
+  운영 비용을 절감하면서도 안정적인 서비스 가용성을 유지할 수 있습니다.
+
+
+### 2.2 네트워크 구성
+| 항목                        | 설명 |
+|-----------------------------|------|
+| **Control Plane ↔ Worker Node** | `kube-apiserver`와 `kubelet` 간 제어 통신<br>(TLS 기반 gRPC) |
+| **Pod ↔ Pod (노드 간)**         | **Calico CNI** 기반 Overlay 네트워크 구성.<br>각 Pod는 `/16` 대역에서 고유 IP를 할당받아<br>**Node 간 VXLAN 기반 통신** 수행 |
+| **Service Discovery**          | **CoreDNS**가 각 서비스의 이름(DNS)을 IP로 매핑하여<br>**서비스 간 접근을 도메인 이름 기반으로 수행** |
+| **로드밸런싱**                 | GCP HTTPS Load Balancer → Ingress → 서비스별 ClusterIP로 전달<br>Node 내부에서는 `kube-proxy`가 **IPVS 기반**으로 트래픽 분산 처리 |
+
+## 3. 오케스트레이션 설계
 ### 3.1 오케스트레이션 다이어그램
-<img width="429" alt="image" src="https://github.com/user-attachments/assets/bf7107e5-2451-46c0-9b46-50f216ea2c90" />
+<img width="737" alt="image" src="https://github.com/user-attachments/assets/063b22fd-27e5-4f42-ae72-c88f7e11f3b9" />
+
+- 외부 요청은 HTTPS Load Balancer → Ingress → Chat/Web로 전달
+- 내부 통신은 ClusterIP 기반 서비스 간 도메인 이름으로 연결 (CoreDNS + kube-proxy)
+- ArgoCD는 GitOps 방식으로 배포 선언을 감지하고 클러스터 상태를 동기화함
+
+### 3.2 서비스 배포 단위
+
+| 서비스 | 배포 리소스 | 외부 접근 | 내부 호출 | 확장 전략 |
+|--------|--------------|------------|------------|------------|
+| Chat   | Deployment + Service + Ingress + HPA | O | X | CPU 기반 HPA |
+| BE     | Deployment + Service + Ingress + HPA | O | O (→ AI) | CPU 기반 HPA |
+| AI     | Deployment + Service + HPA | X | O (BE만 접근) | CPU 기반 HPA |
+
+### 3.3 롤링 업데이트 전략
+
+- 각 서비스는 `Deployment`의 `strategy: RollingUpdate`를 설정하여 무중단 배포를 지원합니다.
+```yaml
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 25%
+    maxSurge: 25%
+```
+
+### 3.4 장애 대응 정책
+
+- 모든 Pod는 restartPolicy: Always로 설정되어 있으며, CrashLoopBackOff 상황에서도 kubelet에 의해 자동 재시작됩니다.
+- Node 장애 발생 시 ReplicaSet은 남은 노드에 Pod를 재스케줄하여 서비스 연속성을 보장합니다.
+- 서비스는 최소 2개 이상의 Replica로 운영되어 단일 Pod 장애 시에도 정상 동작 가능
+
 
 ## 4. CD 파이프라인
+
+본 프로젝트는 **ArgoCD 기반 GitOps 방식**과 **GitHub Actions CI 연동**,  
+그리고 **Helm Chart 기반의 선언형 배포**로 구성된 CI/CD 파이프라인을 사용합니다.
+
+백엔드 및 AI 서버는 Kubernetes 환경에서 동작하며,  
+프론트엔드는 정적 파일로 빌드되어 Cloud Storage 및 CDN을 통해 서비스됩니다.
+
+| 대상          | 방식                         | 배포 경로                            |
+|---------------|------------------------------|--------------------------------------|
+| **Backend / AI** | Docker + Helm + ArgoCD       | GAR → K8s (Pod로 실행)               |
+| **Frontend**     | 정적 빌드 + GitHub Actions   | Cloud Storage → CDN 배포             |
+
 <img width="454" alt="image" src="https://github.com/user-attachments/assets/56f57403-6485-4547-8d66-9840b6d0e75e" />
+
+
+#### ✅ 환경 분리
+- `dev`: GitHub Actions에서 Compute Engine에 직접 배포 (실험적 환경)
+- `stage`, `prod`: GitOps 기반 Helm Chart + ArgoCD 자동 배포 (공식 환경)
+
+#### ✅ BE/AI CD 파이프라인 흐름
+
+```text
+Git (stage / prod 브랜치)
+      ↓
+GitHub Actions
+  - Docker build
+  - Helm Chart values.yaml 수정 (image.tag)
+      ↓
+GAR (Google Artifact Registry) → 이미지 푸시
+      ↓
+ArgoCD가 Git 변경 감지
+      ↓
+Kubernetes 클러스터에 배포 (helm install/upgrade)
+      ↓
+Pod 생성 및 롤링 업데이트 수행
+```
+#### ✅ FE CD 파이프라인 흐름
+
+```text
+Git (dev / stage / prod 브랜치)
+      ↓
+GitHub Actions
+  - React/Vite 빌드 (npm run build)
+  - 빌드 결과물을 GCS에 업로드
+      ↓
+Cloud Storage (정적 파일 호스팅)
+      ↓
+Cloud CDN을 통해 전 세계에 캐시 및 전송
+```
 
 ## 5. 클라우드 아키텍처 다이어그램
 <img width="676" alt="image" src="https://github.com/user-attachments/assets/bbc74c47-9f24-406b-8880-fcf07fd475ce" />
