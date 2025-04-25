@@ -179,7 +179,7 @@ Response Body의 형식을 아래와 같이 통일했습니다:
 ```json
 // 챌린지 목록 조회 API
 // 요청
-GET /api/v1/challenges?tab={tab}&keyword={keyword}&sort={sort}
+GET /api/v1/challenges?status={status}&keyword={keyword}&sort={sort}
 
 // 응답
 {
@@ -199,7 +199,7 @@ GET /api/v1/challenges?tab={tab}&keyword={keyword}&sort={sort}
 
 쿼리 파라미터로 필터, 정렬, 페이지네이션 등을 구현했습니다.
 
-추가적으로 API 응답에 `tab`, `keyword`, `sort` 등의 **요청 시 사용된 검색 조건을 포함**시켰습니다. 
+추가적으로 API 응답에 `status`, `keyword`, `sort` 등의 **요청 시 사용된 검색 조건을 포함**시켰습니다. 
 이는 다음과 같은 장점을 제공합니다:
 
 1. UI 상태 유지에 유리 - 클라이언트가 응답만으로 현재 어떤 조건으로 필터링됐는지 쉽게 표시 가능
