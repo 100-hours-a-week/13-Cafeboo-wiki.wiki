@@ -5,11 +5,11 @@
 ## 2. 클러스터 설계 (Infra)
 
 ### 2.1 노드 구성
-<img width="457" alt="image" src="https://github.com/user-attachments/assets/d2d9b37c-6ec9-405b-bdd0-96cd4cccbe07" />
+<img width="519" alt="image" src="https://github.com/user-attachments/assets/be00f22c-8ae9-4888-a98e-a18db94f194f" />
 
 #### 🔹 Control Plane
 
-Control Plane은 클러스터의 상태를 관리하고, 워커 노드에 대한 스케줄링 및 조율을 수행하는 핵심 컴포넌트들로 구성됩니다. **HA(고가용성)** 확보를 위해 3개의 Control Plane 노드로 구성되어 있습니다.
+Control Plane은 클러스터의 상태를 관리하고, 워커 노드에 대한 스케줄링 및 조율을 수행하는 핵심 컴포넌트들로 구성됩니다.
 
 | 구성 요소           | 역할 |
 |--------------------|------|
@@ -34,7 +34,7 @@ Worker Node는 애플리케이션(Pod)이 실제로 배포되고 실행되는 �
 
 #### 🔹 Cluster Autoscaler
 
-- 워커 노드는 **GCP의 Managed Instance Group(MIG)**에 구성되어 있으며,  
+- 워커 노드는 **GCP의 Managed Instance Group(MIG)** 에 구성되어 있으며,  
   **Cluster Autoscaler**와 연동되어 **CPU/메모리 부하 또는 HPA 확장에 따라 자동으로 스케일링**됩니다.
 - AI, Web, Chat 서비스의 부하에 따라 노드 수가 유동적으로 증가/감소하며,  
   운영 비용을 절감하면서도 안정적인 서비스 가용성을 유지할 수 있습니다.
@@ -142,7 +142,7 @@ Cloud CDN을 통해 전 세계에 캐시 및 전송
 ```
 
 ## 5. 클라우드 아키텍처 다이어그램
-<img width="676" alt="image" src="https://github.com/user-attachments/assets/bbc74c47-9f24-406b-8880-fcf07fd475ce" />
+<img width="459" alt="image" src="https://github.com/user-attachments/assets/9000ba93-1f78-44ae-a1ea-16b198d4db58" />
 
 ## 6. 설정 명세
 
