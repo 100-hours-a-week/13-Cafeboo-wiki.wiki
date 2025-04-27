@@ -35,6 +35,8 @@
 Virtual Thread를 활용하여 고동시성 구조를 구성할 계획이라면 Java 21을,  
 안정성과 검증된 운영 경험을 우선시할 경우에는 Java 17을 선택하는 방향으로 고려합니다.
 
+<br>
+
 ### Virtual Thread 도입 검토
 
 - **Virtual Thread 활용의 이점**
