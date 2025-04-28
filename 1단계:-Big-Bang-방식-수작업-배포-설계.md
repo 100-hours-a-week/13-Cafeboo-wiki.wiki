@@ -72,7 +72,7 @@
 - e2-standard-4 :
 
  비용 효율적인 VM 타입 중 하나 
- vCPU 4개 / RAM 16GB로 Spring Boot + Nginx/React + MySQL 등 동시 구동 가능
+ vCPU 4개 / RAM 16GB로 Spring Boot + Nginx/React + PostgreSQL 등 동시 구동 가능
 
 - 100GB SSD :
 
