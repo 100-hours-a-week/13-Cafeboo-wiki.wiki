@@ -65,7 +65,7 @@
 
 # FAISS 기반 검색 및 RAG 적용/비적용 계획
 
-## 1. 검색을 위한 구현 내용
+##  검색을 위한 구현 내용
 
 ###  임베딩 생성과 인덱싱 방식
 - **텍스트 소스**: 논문, 건강 가이드라인, 연구 문서 (카페인, 수면, 건강 관련)
@@ -73,14 +73,14 @@
   - 영어: `bge-small-en`, `e5-base`
   - 한글: `bge-m3`, `KoSimCSE`
 - **인덱싱 도구**:  
-  ✅ FAISS (Facebook AI Similarity Search)
+   FAISS (Facebook AI Similarity Search)
 - **인덱스 타입**:
   - 소규모: `IndexFlatL2`
   - 대규모: `IndexIVFFlat`, `IndexHNSWFlat`
 - **임베딩 및 인덱싱 절차**:
-  1. 문서를 500 tokens 단위로 Chunking
-  2. 각 Chunk를 임베딩 생성
-  3. FAISS 인덱스에 Embedding 추가 (`faiss.index.add(vectors)`)
+  - 문서를 500 tokens 단위로 Chunking
+  - 각 Chunk를 임베딩 생성
+  - FAISS 인덱스에 Embedding 추가 (`faiss.index.add(vectors)`)
 
 ###  검색 쿼리 예시
 ```python
