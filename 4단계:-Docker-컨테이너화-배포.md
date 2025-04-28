@@ -1,5 +1,9 @@
 ## 🧱 시스템 구조 다이어그램
 
+<img width="596" alt="스크린샷 2025-04-28 오후 2 10 27" src="https://github.com/user-attachments/assets/12028a7b-4543-440a-8a62-6ab7a8a5baeb" />
+
+### ci/cd 파이프라인
+
 
 ## 🐳 Docker 도입 전략 설명서
 
@@ -27,8 +31,8 @@
 -- | -- | --
 프론트엔드 (React + Nginx) | ✅ | 정적 자산 서빙
 백엔드 (Spring Boot) | ✅ | REST API 제공
-AI () | ✅ | ##
-데이터베이스 () | ✅ | 데이터 저장소
+AI (FastAPI + AI 모델) | ✅ | 
+데이터베이스 (Postgresql) | ✅ | 데이터 저장소
 
 ### 3. 기대 효과
 
@@ -39,21 +43,49 @@ AI () | ✅ | ##
 시스템 안정성 | 환경 변수 및 포트 누락 문제 해결
 확장성 | 서비스별 스케일 아웃 설계 기반 마련
 
-### 4. 이미지 빌드 및 관리 전략
+### 4. 관리 전략
+
+#### 4.1 태깅(Tagging) 전략
+
+#### 4.2 컨테이너 전략
+
+항목 | 내용
+-- | --
+빌드 방법 | GitHub Actions로 CI 파이프라인 구성 → Dockerfile 기반 이미지 빌드
+레지스트리 | GCP Artifact Registry (GAR)
+이미지 관리 | 태그: service-name:env-yyyymmdd-hhmm (ex. backend:prod-20250428-1300)
+베이스 이미지 | 경량화된 Ubuntu
+스캐닝 | Container Vulnerability Scanning (GCP Security Scanner 사용)
+배포 방식 | GCP Managed Instance Group 내 VM에 Docker 직접 실행
+Blue/Green | PROD 환경은 Blue/Green 방식
+로깅 | Container stdout/stderr를 Stackdriver (GCP Cloud Logging)로 수집
+
+#### 4.3 리소스 전략
 
 
-### 5. 배포 흐름과 변화
+#### 4.4 테스트 전략
 
-#### 5.1 배포 흐름
+#### 4.5 롤백 전략
 
-#### 5.2 기존 방식과의 비교
+항목 | 내용
+-- | --
+App 배포 실패 시 | - MIG 기반으로 이전 정상 버전 인스턴스로 트래픽 전환 (Blue/Green 방식 활용)
+DB 롤백 | - Cloud SQL Point-in-Time Recovery (PITR) 기능 활성화- 매일 Snapshot 백업 수행
+인프라 롤백 | - Create Before Destroy 전략 사용
+네트워크 장애 대응 | GCP Load Balancer 설정 백업
+모니터링 경고 | - Prometheus + Alertmanager → Slack 알림 설정- 알람 발생 시 자동 스케일링/롤백 조건 트리거 가능
 
-항목 | 기존 방식 | Docker 도입 후
--- | -- | --
-실행 환경 구성 | 수동 의존성 설치, 환경 설정 | Dockerfile 기반 자동 구성
-배포 방식 | .jar 파일 직접 복사 및 서버 실행 | Docker 이미지 실행 또는 docker-compose up
-배포 소요 시간 | 수동 설정 포함 15~30분 | 평균 1~3분
-테스트 환경 구성 | VM 별도 세팅 필요 | 컨테이너 재사용 가능
+### 5. 배포 설계과 변화
+
+#### 5.1 배포 전략 및 절차
+
+#### 5.2 정량적 근거
+
+- 추후 측정후 추가 예정
+
+#### 5.3 ci/cd 흐름도
+
+슬랙 연동 방식
 
 ### 6. 도커 도입 시 고려 사항
 
@@ -70,4 +102,6 @@ AI () | ✅ | ##
 ### 4. Docker Compose 
 
 ## 환경변수 설계
+
+## 비용 예측
 
