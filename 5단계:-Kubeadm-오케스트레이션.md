@@ -54,7 +54,7 @@
   현재는 Control Plane 1대, Worker Node 2대 구성으로 시작했지만,  
   향후 트래픽 증가나 서비스 확장에 따라 노드 추가, 고가용성(HA) 구성을 유연하게 적용할 수 있는 기반을 마련했습니다.
 
-## 2. 클러스터 설계 (Infra)
+## 2. 클러스터 설계
 
 ### 2.1 노드 구성
 <img width="519" alt="image" src="https://github.com/user-attachments/assets/be00f22c-8ae9-4888-a98e-a18db94f194f" />
@@ -193,7 +193,7 @@ Cloud CDN을 통해 전 세계에 캐시 및 전송
 ```
 
 ## 5. 클라우드 아키텍처 다이어그램
-<img width="459" alt="image" src="https://github.com/user-attachments/assets/9000ba93-1f78-44ae-a1ea-16b198d4db58" />
+<img width="679" alt="image" src="https://github.com/user-attachments/assets/176c9049-b451-4a15-9a71-270185755a6c" />
 
 ## 6. 설정 명세
 
@@ -452,9 +452,20 @@ spec:
         image: bitnami/kafka:latest
         ports:
         - containerPort: 9092
+        - containerPort: 9093 # 내부 통신용 (Controller 통신용 포트)
         env:
-        - name: KAFKA_CFG_ZOOKEEPER_CONNECT
-          value: "zookeeper:2181"
+        - name: KAFKA_CFG_NODE_ID
+          value: "0"   # 브로커 ID
+        - name: KAFKA_CFG_PROCESS_ROLES
+          value: "broker,controller"
+        - name: KAFKA_CFG_CONTROLLER_QUORUM_VOTERS
+          value: "0@kafka-0.kafka:9093" # NodeID@호스트명:포트
+        - name: KAFKA_CFG_LISTENERS
+          value: "PLAINTEXT://:9092,CONTROLLER://:9093"
+        - name: KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP
+          value: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+        - name: KAFKA_CFG_CONTROLLER_LISTENER_NAMES
+          value: "CONTROLLER"
         - name: ALLOW_PLAINTEXT_LISTENER
           value: "yes"
 ```
@@ -471,6 +482,10 @@ spec:
   ports:
     - protocol: TCP
       port: 9092
+      targetPort: 9092
+    - protocol: TCP
+      port: 9093
+      targetPort: 9093
   clusterIP: None
 ```
 
