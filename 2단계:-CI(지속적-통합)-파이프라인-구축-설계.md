@@ -75,7 +75,7 @@ MVP 단계에서는 빠른 배포와 피드백 수렴을 위해 **Big Bang 방�
 | 7. Slack 알림      | 테스트 및 빌드 결과를 Slack으로 전송하여 실시간 피드백 제공             | 프론트, 백엔드, AI  | 모든 브랜치, 항상(`always()`) |
 
 ### 2.3 브랜치 전략
-<img width="672" alt="image" src="https://github.com/user-attachments/assets/24fc5a1a-c138-4952-88aa-d869dc3aaf83" />
+<img width="712" alt="image" src="https://github.com/user-attachments/assets/5dcb26d7-32b0-4344-8311-9f44ead32b6b" />
 
 | 브랜치 이름     | 역할 설명                                           | 트리거 여부 | 수행 단계                             |
 |----------------|------------------------------------------------------|-------------|----------------------------------------|
