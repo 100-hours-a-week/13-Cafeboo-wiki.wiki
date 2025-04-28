@@ -102,13 +102,13 @@ Worker Node는 애플리케이션(Pod)이 실제로 배포되고 실행되는 �
 
 ## 3. 오케스트레이션 설계
 ### 3.1 오케스트레이션 다이어그램
-<img width="744" alt="image" src="https://github.com/user-attachments/assets/4580af4b-77db-4e34-a962-dbb0a505e23a" />
+<img width="623" alt="image" src="https://github.com/user-attachments/assets/8bc9811a-0a34-4c8d-84b4-b240f6fb6015" />
 
 
 - 외부 요청은 HTTPS Load Balancer → Ingress → Chat/Web로 전달
 - 내부 통신은 ClusterIP 기반 서비스 간 도메인 이름으로 연결 (CoreDNS + kube-proxy)
 - ArgoCD는 GitOps 방식으로 배포 선언을 감지하고 클러스터 상태를 동기화함
-- Kafka, Redis, Zookeeper는 StatefulSet으로 구성되어 안정적인 상태 유지가 가능하며, Chat 서버와 연동
+- Kafka, Redis는 StatefulSet으로 구성되어 안정적인 상태 유지가 가능하며, Chat 서버와 연동
 
 ### 3.2 서비스 배포 단위
 
@@ -118,8 +118,7 @@ Worker Node는 애플리케이션(Pod)이 실제로 배포되고 실행되는 �
 | **BE**        | Deployment + Service + Ingress + HPA | O          | AI                               | CPU 기반 HPA     |
 | **AI**        | Deployment + Service + HPA          | X          | X        | CPU 기반 HPA     |
 | **Redis**     | StatefulSet + Service               | X          | Chat에서 Pub/Sub, 캐시로 사용   | 수동 스케일, 고정 replica |
-| **Kafka**     | StatefulSet + Service               | X          | Chat에서 메시지 발행, Kafka ↔ Zookeeper | 수동 스케일, 고정 replica |
-| **Zookeeper** | StatefulSet                         | X          | Kafka 브로커가 직접 연결         | 수동 스케일, 고정 replica |
+| **Kafka**     | StatefulSet + Service               | X          | Chat에서 메시지 발행 | 수동 스케일, 고정 replica |
 
 
 ### 3.3 롤링 업데이트 전략
@@ -474,51 +473,10 @@ spec:
       port: 9092
   clusterIP: None
 ```
-#### 6.7 Zookeeper
 
-#### 6.7.1 StatefulSet
+#### 6.7 AI
 
-```yaml
-apiVersion: apps/v1
-kind: StatefulSet
-metadata:
-  name: zookeeper
-spec:
-  serviceName: "zookeeper"
-  replicas: 1
-  selector:
-    matchLabels:
-      app: zookeeper
-  template:
-    metadata:
-      labels:
-        app: zookeeper
-    spec:
-      containers:
-      - name: zookeeper
-        image: bitnami/zookeeper:latest
-        ports:
-        - containerPort: 2181
-```
-#### 6.7.2 Service
-
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: zookeeper
-spec:
-  selector:
-    app: zookeeper
-  ports:
-    - protocol: TCP
-      port: 2181
-  clusterIP: None
-```
-
-#### 6.8 AI
-
-#### 6.8.1 Deployment
+#### 6.7.1 Deployment
 
 ```yaml
 apiVersion: apps/v1
@@ -559,7 +517,7 @@ spec:
           periodSeconds: 20
       restartPolicy: Always
 ```
-#### 6.8.2 Service
+#### 6.7.2 Service
 
 ```yaml
 apiVersion: v1
@@ -575,5 +533,3 @@ spec:
       targetPort: 8000
   type: ClusterIP
 ```
-
-## 7. 추가 자료
