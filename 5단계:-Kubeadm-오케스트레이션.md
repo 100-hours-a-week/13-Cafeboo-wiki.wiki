@@ -195,6 +195,10 @@ Cloud CDN을 통해 전 세계에 캐시 및 전송
 ## 5. 클라우드 아키텍처 다이어그램
 <img width="679" alt="image" src="https://github.com/user-attachments/assets/176c9049-b451-4a15-9a71-270185755a6c" />
 
+### 5.1 모니터링 아키텍처 다이어그램
+<img width="593" alt="image" src="https://github.com/user-attachments/assets/0242e76e-8e52-4c2c-a889-771f85d17fb6" />
+
+
 ## 6. 설정 명세
 
 ### 6.1 Control Plane
