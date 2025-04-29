@@ -47,6 +47,12 @@ AI (FastAPI + AI 모델) | ✅ |
 
 #### 4.1 태깅(Tagging) 전략
 
+항목 | 키 이름(Key) | 값(Value) 예시 | 설명
+-- | -- | -- | --
+환경(Environment) | env | dev, stage, prod | 개발, 스테이징, 운영 환경 구분
+리소스 유형 | component, type | vm, db, container, loadbalancer | 리소스 성격
+버전 관리 | version, release | v1.2.0, 20250428-1300 | 릴리즈 버전, 빌드 시간 등
+
 #### 4.2 컨테이너 전략
 
 항목 | 내용
@@ -61,6 +67,27 @@ Blue/Green | PROD 환경은 Blue/Green 방식
 로깅 | Container stdout/stderr를 Stackdriver (GCP Cloud Logging)로 수집
 
 #### 4.3 리소스 전략
+
+
+VPC CIDR  10.0.0.0/16
+
+구성 요소 | 세부 사항 | CIDR
+-- | -- | --
+Public Subnet (LB용) | 외부 Load Balancer 배치 | 10.0.1.0/24
+Private Subnet (App BE) | Backend 컨테이너 (Docker) 배치 | 10.0.2.0/24
+Private Subnet (App AI) | AI 컨테이너 (Docker) 배치 | 10.0.3.0/24
+Private Subnet (DB) | Cloud SQL 연결용 Subnet | 10.0.4.0/24
+
+
+구성 요소 | 세부 사항 | CIDR (Zone-A) | CIDR (Zone-B)
+-- | -- | -- | --
+Public Subnet (LB용) | 외부 HTTP(S) Load Balancer 배치 | 10.0.10.0/24 | 10.0.20.0/24
+Private Subnet (App BE) | Backend 컨테이너 (Blue/Green) 배치 | 10.0.11.0/24 | 10.0.21.0/24
+Private Subnet (App AI) | AI 컨테이너 (Blue/Green) 배치 | 10.0.12.0/24 | 10.0.22.0/24
+Private Subnet (DB) | Cloud SQL (PostgreSQL) 배치 | 10.0.13.0/24 | 10.0.23.0/24
+
+
+
 
 
 #### 4.4 테스트 전략
