@@ -6,7 +6,7 @@
 <br>
 [단계 4: LangChain 기반 멀티스텝 AI 구현 검토](https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/%EB%8B%A8%EA%B3%84-4:-LangChain-%EA%B8%B0%EB%B0%98-%EB%A9%80%ED%8B%B0%EC%8A%A4%ED%85%9D-AI-%EA%B5%AC%ED%98%84-%EA%B2%80%ED%86%A0) 
 <br>
-[단계 5: RAG (Retrieval Augmented Generation) 적용 설계](https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/%EB%8B%A8%EA%B3%84-4:-LangChain-%EA%B8%B0%EB%B0%98-%EB%A9%80%ED%8B%B0%EC%8A%A4%ED%85%9D-AI-%EA%B5%AC%ED%98%84-%EA%B2%80%ED%86%A0) 
+[단계 5: RAG (Retrieval Augmented Generation) 적용 설계](https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/%EB%8B%A8%EA%B3%84-5:-RAG-(Retrieval-Augmented-Generation)-%EC%A0%81%EC%9A%A9-%EC%84%A4%EA%B3%84) 
 <br>
 [단계 6 MCP 적용](https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/AI-6-%EB%8B%A8%EA%B3%84-:-MCP-%EC%A0%81%EC%9A%A9) 
 <br>
