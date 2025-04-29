@@ -68,27 +68,25 @@ Blue/Green | PROD 환경은 Blue/Green 방식
 
 #### 4.3 리소스 전략
 
+10.0.0.0/16 (VPC 전체)
 
-VPC CIDR  10.0.0.0/16
+- 10.0.1.0/24 : DEV - Public Subnet (LB)
+- 10.0.2.0/24 : DEV - Private Subnet (BE)
+- 10.0.3.0/24 : DEV - Private Subnet (AI)
+- 10.0.4.0/24 : DEV - Private Subnet (DB)
 
-구성 요소 | 세부 사항 | CIDR
--- | -- | --
-Public Subnet (LB용) | 외부 Load Balancer 배치 | 10.0.1.0/24
-Private Subnet (App BE) | Backend 컨테이너 (Docker) 배치 | 10.0.2.0/24
-Private Subnet (App AI) | AI 컨테이너 (Docker) 배치 | 10.0.3.0/24
-Private Subnet (DB) | Cloud SQL 연결용 Subnet | 10.0.4.0/24
+- 10.0.10.0/24 : PROD Zone-A - Public Subnet (LB)
+- 10.0.11.0/24 : PROD Zone-A - Private Subnet (BE)
+- 10.0.12.0/24 : PROD Zone-A - Private Subnet (AI)
+- 10.0.13.0/24 : PROD Zone-A - Private Subnet (DB)
 
+- 10.0.20.0/24 : PROD Zone-B - Public Subnet (LB)
+- 10.0.21.0/24 : PROD Zone-B - Private Subnet (BE)
+- 10.0.22.0/24 : PROD Zone-B - Private Subnet (AI)
+- 10.0.23.0/24 : PROD Zone-B - Private Subnet (DB)
 
-구성 요소 | 세부 사항 | CIDR (Zone-A) | CIDR (Zone-B)
--- | -- | -- | --
-Public Subnet (LB용) | 외부 HTTP(S) Load Balancer 배치 | 10.0.10.0/24 | 10.0.20.0/24
-Private Subnet (App BE) | Backend 컨테이너 (Blue/Green) 배치 | 10.0.11.0/24 | 10.0.21.0/24
-Private Subnet (App AI) | AI 컨테이너 (Blue/Green) 배치 | 10.0.12.0/24 | 10.0.22.0/24
-Private Subnet (DB) | Cloud SQL (PostgreSQL) 배치 | 10.0.13.0/24 | 10.0.23.0/24
-
-
-
-
+- 10.0.100.0/24 : SHARED - Public Subnet (OpenVPN)
+- 10.0.101.0/24 : SHARED - Private Subnet (Monitoring, AI GPU)
 
 #### 4.4 테스트 전략
 
@@ -101,6 +99,16 @@ DB 롤백 | - Cloud SQL Point-in-Time Recovery (PITR) 기능 활성화- 매일 S
 인프라 롤백 | - Create Before Destroy 전략 사용
 네트워크 장애 대응 | GCP Load Balancer 설정 백업
 모니터링 경고 | - Prometheus + Alertmanager → Slack 알림 설정- 알람 발생 시 자동 스케일링/롤백 조건 트리거 가능
+
+✅ 실제 롤백 시나리오 예시
+
+Blue/Green 배포 후 장애 발생 시
+
+1. 신규 버전 Blue Group에 트래픽을 일부 보내 테스트
+2. 장애 감지 (에러율 증가, 500 응답 급증 등)
+3. 바로 Green Group으로 트래픽 복귀
+(Load Balancer에서 트래픽 다시 Green 쪽으로 라우팅)
+4. 문제 원인 분석 → 수정 → 새 빌드 → 다시 배포 시도
 
 ### 5. 배포 설계과 변화
 
