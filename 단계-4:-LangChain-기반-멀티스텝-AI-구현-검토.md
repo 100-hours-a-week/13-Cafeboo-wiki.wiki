@@ -26,7 +26,7 @@
 | 도구 | LLM (HuggingFacePipeline) | 응답 생성 | OpenChat 3.5 GPTQ 모델로 리포트 생성 |
 | 도구 | LLMChain | 실행 체인 | PromptTemplate과 LLM을 묶어서 실행 |
 | 도구 | RetrievalQAChain | 전체 흐름 통합 | 문서 검색 + 프롬프트 생성 + 응답을 묶음 |
-| 외부 리소스 | FAISS | 벡터 DB | 유사도 기반으로 문서 검색 수행 |
+| 외부 리소스 | chroma | 벡터 DB | 유사도 기반으로 문서 검색 수행 |
 | 외부 리소스 (선택) | EFSA 문서 등 | 지식 소스 | 벡터화된 문서의 실제 출처 |
 
 
