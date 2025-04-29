@@ -43,7 +43,7 @@
 - **라우팅(자동 리다이렉트)**
     - 이전 로그인 되어 있음 → `/home`
     - 이전 로그인 안되어 있음 → `/login`
-- **주요 컴포넌트**: **`SplashScreen`**
+- **주요 컴포넌트**: `SplashScreen`
 
 **`/login`**
 
@@ -55,7 +55,7 @@
     - `/login` → 회원가입 클릭 → `/signup`
     - `/login` → 첫 소셜 로그인 → `/onboarding`
     - `/login` → 로그인 성공 → `/home`
-- **주요 컴포넌트**: `LoginForm`, `SocialLoginButton`  ****
+- **주요 컴포넌트**: `LoginForm`, `SocialLoginButton`
 
 **`/signup`**
 
@@ -66,7 +66,7 @@
 - **라우팅**
     - `/signup` → 회원가입 버튼클릭 → `/onboarding`
     - `/signup` → 로그인 클릭 → `/login`
-- **주요 컴포넌트**: `SignupForm` ****
+- **주요 컴포넌트**: `SignupForm` 
 
 **`/onboarding`**
 
