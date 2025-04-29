@@ -55,6 +55,7 @@
     - `/login` → 회원가입 클릭 → `/signup`
     - `/login` → 첫 소셜 로그인 → `/onboarding`
     - `/login` → 로그인 성공 → `/home`
+- **주요 컴포넌트**: `LoginForm`, `SocialLoginButton`  ****
 
 **`/signup`**
 
@@ -65,6 +66,7 @@
 - **라우팅**
     - `/signup` → 회원가입 버튼클릭 → `/onboarding`
     - `/signup` → 로그인 클릭 → `/login`
+- **주요 컴포넌트**: `SignupForm` ****
 
 **`/onboarding`**
 
@@ -75,6 +77,7 @@
     - step 1~4이 존재
 - **라우팅**
     - `/onboarding` → 네 번째 스텝 완료 버튼 클릭 → `/home`
+- **주요 컴포넌트**: `Step1` **,**`Step2` ,`Step3` , `Step4` , `StepProgress`
 
 <br>
 
@@ -170,16 +173,18 @@ interface StepProgressProps {
     - 각 소셜 로그인 버튼은 플랫폼의 로고로 표시.
     - 버튼은 원형이나 직사각형 모양으로 디자인할 수 있습니다
 
+
 ### **`SignupForm (회원가입 폼)`**
 
 - **역할**
-    - 사용자가 이메일, 비밀번호, 닉네임 등을 입력하여 회원가입을 할 수 있는 폼을 제공합니다.
-    - 회원가입 후, 온보딩 페이지(`/onboarding`)로 이동합니다.
+    - 사용자가 이메일, 비밀번호, 닉네임을 입력하고 회원가입을 완료하는 폼입니다.
+    - 닉네임 입력 시 중복 확인 기능이 포함되어 있으며, 회원가입이 완료되면 온보딩 페이지(`/onboarding`)로 이동합니다.
 - **Props & Interface**
     
     ```tsx
     interface SignupFormProps {
-      onSubmit: (data: SignupFormData) => Promise<void>; // 폼 제출 시 호출되는 핸들러
+      onSubmit: (data: SignupFormData) => Promise<void>; 
+      checkNicknameAvailability: (nickname: string) => Promise<boolean>;
     }
     
     interface SignupFormData {
@@ -191,44 +196,13 @@ interface StepProgressProps {
     
 - **기능 요약**
     - 사용자가 이메일, 비밀번호, 닉네임을 입력하고 회원가입을 진행할 수 있습니다.
+    - 닉네임 입력 시 "중복 확인" 버튼을 통해 서버에 중복 여부 요청할 수 있습니다.
     - `React Hook Form`을 사용하여 폼의 입력 값을 관리하고 유효성 검증을 처리합니다.
     - `zod`를 사용하여 폼의 유효성 검증 로직을 구현합니다.
     - 회원가입 후, `onSubmit` 함수가 호출되어 회원가입 정보를 처리합니다.
 - **스타일링**
     - 입력 필드는 기본적인 텍스트 입력 필드로 구성하고, 제출 버튼은 하단에 배치합니다.
     - 입력 필드에는 포커스를 받을 때 강조 효과를 주어 직관적인 디자인을 제공합니다.
-
-### `NicknameCheckButton 컴포넌트`
-
-- **역할**
-    - 사용자 입력을 받아 닉네임 중복을 확인하는 버튼 역할을 합니다.
-    - 클릭 시 서버로 요청을 보내고, 중복 여부를 상태로 관리하여 부모 컴포넌트에 결과를 전달합니다.
-- **Props & Interface**
-    
-    ```tsx
-    interface NicknameCheckButtonProps {
-      nickname: string;
-      onCheckNickname: (nickname: string) => Promise<boolean>; // 서버에서 닉네임 중복 여부를 확인하는 함수
-      onSetNicknameStatus: (isAvailable: boolean, message: string) => void; // 중복 여부 상태를 설정하는 함수
-    }
-    ```
-    
-- **기능 요약**
-    - 사용자가 닉네임을 입력한 후 "중복 확인" 버튼을 클릭하면, 해당 버튼은 서버로 요청을 보내 닉네임 중복 여부를 확인합니다.
-    - 중복 여부에 따라 버튼은 사용자에게 적절한 메시지를 표시합니다. 예를 들어, 중복된 닉네임일 경우 "이미 사용 중인 닉네임입니다."라는 메시지를 표시하고, 사용 가능한 닉네임이라면 "사용 가능한 닉네임입니다."라는 메시지를 표시합니다.
-    - 중복 확인 요청이 진행 중일 때는 버튼을 비활성화하여 불필요한 중복 요청을 방지합니다.
-- **스타일링**
-    - 버튼을 클릭한 후, 요청이 진행 중일 때는 `확인 중...`으로 텍스트를 변경하고, 중복 여부에 따라 각각 다른 메시지가 표시됩니다.
-    - 닉네임 입력 필드가 비어 있거나 요청 중일 경우 버튼은 비활성화됩니다.
-- **사용 예시**
-    
-    ```tsx
-    <NicknameCheckButton
-            nickname={nickname}
-            onCheckNickname={checkNicknameAvailability}
-            onSetNicknameStatus={handleSetNicknameStatus}
-    />
-    ```
     
 
 ### **`Step1 (건강 정보 입력)`**
