@@ -54,7 +54,7 @@
 
 ### 2.2 서버 내부 구성도
 
-<img width="848" alt="image" src="https://github.com/user-attachments/assets/eb149c1a-57ec-41a4-88c5-19623cd6bf03" />
+<img width="447" alt="image" src="https://github.com/user-attachments/assets/fa854ebd-8ff2-45fe-8389-e636a788ebc4" />
 
 ### 2.3 GCP VM 통합 서버 스펙 (백엔드 + 프론트 + AI + DB)
 
@@ -72,7 +72,7 @@
 - e2-standard-4 :
 
  비용 효율적인 VM 타입 중 하나 
- vCPU 4개 / RAM 16GB로 Spring Boot + Nginx/React + PostgreSQL 등 동시 구동 가능
+ vCPU 4개 / RAM 16GB로 Spring Boot + Nginx/React + MySQL 등 동시 구동 가능
 
 - 100GB SSD :
 
@@ -180,7 +180,7 @@ n1-standard-4 | 약 110~120 USD/월
 | 백엔드 서버 | /home/backend     | 8080   | API 서버(Spring Boot 또는 Node.js 등)     |
 | AI 서버     | /home/ai-server   | 5000   | 모델 추론 서버 (FastAPI, Flask 등)        |
 | MySQL       | 로컬 설치         | 3306   | 사용자 정보, 게시글 등 RDB 저장용         |
-| MongoDB(미정)| 로컬 설치        | 27017  | 비정형 데이터 (AI 결과 등) 저장용         |
+
 
 
 
@@ -298,19 +298,20 @@ nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
 ```bash
 #!/bin/bash
 
-# 1. PostgreSQL 설치
+# 1. MySQL 서버 설치
 sudo apt update
-sudo apt install -y postgresql postgresql-contrib
+sudo apt install -y mysql-server
 
-# 2. PostgreSQL 서비스 시작 및 자동 실행 설정 (이미 활성화되어 있을 수 있음)
-sudo systemctl enable postgresql
-sudo systemctl start postgresql
+# 2. MySQL 서비스 시작 및 자동 실행 설정
+sudo systemctl enable mysql
+sudo systemctl start mysql
 
-# 3. DB 및 사용자 생성 (postgres 사용자로 전환하여 실행)
-sudo -u postgres psql <<EOF
+# 3. DB 및 사용자 생성 (비밀번호 포함)
+sudo mysql <<EOF
 CREATE DATABASE cafeboo_db;
-CREATE USER cafeboo WITH PASSWORD 'cafeboo_pass';
-GRANT ALL PRIVILEGES ON DATABASE cafeboo_db TO cafeboo;
+CREATE USER 'cafeboo'@'localhost' IDENTIFIED BY 'cafeboo_pass';
+GRANT ALL PRIVILEGES ON cafeboo_db.* TO 'cafeboo'@'localhost';
+FLUSH PRIVILEGES;
 EOF
 ```
 
@@ -407,22 +408,20 @@ nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
 ```bash
 #!/bin/bash
 
-# 1. 서버 접속
-ssh USER@POSTGRES_SERVER_IP
+# 1. 서버 접속 (설명용, 스크립트 안에서는 생략)
+# ssh USER@MYSQL_SERVER_IP
 
-# 2. PostgreSQL 서비스 상태 확인
-sudo systemctl status postgresql
+# 2. MySQL 서비스 상태 확인
+sudo systemctl status mysql
 
 # 3. 데이터베이스 백업
-# -U: 사용자명 
-# -F c: 커스텀 포맷
-# -f: 출력 파일명
-# -d: 데이터베이스명
-PGPASSWORD=YOUR_PASSWORD pg_dump -U postgres -F c -f backup_$(date +%F).dump cafeboo_db
+# -u: 사용자명
+# -p: 비밀번호 입력 (스크립트 안에서는 환경변수나 expect로 처리 가능)
+# --databases: 특정 DB만 덤프
+mysqldump -u cafeboo -pYOUR_PASSWORD cafeboo_db > backup_$(date +%F).sql
 
-# 4. PostgreSQL 서비스 재시작
-sudo systemctl restart postgresql
-
+# 4. MySQL 서비스 재시작
+sudo systemctl restart mysql
 ```
 
 ### 3.8 수동 롤백
@@ -432,7 +431,7 @@ sudo systemctl restart postgresql
 | **React (Frontend)** | 정적 파일 복사 | `/var/www/html_backup/html_YYYY-MM-DD-HH:MM:SS/` → `/var/www/html/` | Nginx 재시작 필수 |
 | **Spring Boot (Backend)** | 이전 JAR 교체 실행 | `/home/USER/13-Cafeboo-BE/backup/cafeboo-backend_*.jar` | `nohup`으로 백그라운드 실행 후 로그 확인 필요 |
 | **FastAPI (AI Server)** | 전체 프로젝트 디렉토리 복사 | `/home/USER/13-Cafeboo-AI/backups/backup_YYYY-MM-DD-HH:MM:SS/` → 현재 프로젝트 디렉토리 | 현재 디렉토리 완전 삭제 후 복사, `venv` 주의 |
-| **PostgreSQL (DB)** | SQL 덤프 파일 복원 | `~/db_backups/cafeboo_db_YYYY-MM-DD-HH:MM:SS.sql` | 기존 데이터 덮어씀, `root` 비밀번호 필요 |
+| **MySQL (DB)** | SQL 덤프 파일 복원 | `~/db_backups/cafeboo_db_YYYY-MM-DD-HH:MM:SS.sql` | 기존 데이터 덮어씀, `root` 비밀번호 필요 |
 
 
 #### 3.8.1 Front
@@ -493,14 +492,14 @@ nohup uvicorn main:app --host 0.0.0.0 --port 8000 > rollback.log 2>&1 &
 ```bash
 #!/bin/bash
 
-# 1. 복원할 백업 파일 선택 (커스텀 포맷 기준)
-ROLLBACK_FILE="~/db_backups/cafeboo_db_2024-04-21-15:30:00.dump"
+# 1. 복원할 백업 파일 선택 (SQL 파일 기준)
+ROLLBACK_FILE="~/db_backups/cafeboo_db_2024-04-21-15:30:00.sql"
 
 # 2. 복원 실행
-PGPASSWORD=YOUR_PASSWORD pg_restore -U postgres -d cafeboo_db -c $ROLLBACK_FILE
+mysql -u cafeboo -pYOUR_PASSWORD cafeboo_db < $ROLLBACK_FILE
 
-# 3. PostgreSQL 재시작
-sudo systemctl restart postgresql
+# 3. MySQL 재시작
+sudo systemctl restart mysql
 ```
 ### 3.9 배포 체크리스트
 
