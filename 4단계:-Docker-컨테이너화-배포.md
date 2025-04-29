@@ -1,8 +1,13 @@
 ## 🧱 시스템 구조 다이어그램
 
-<img width="596" alt="스크린샷 2025-04-28 오후 2 10 27" src="https://github.com/user-attachments/assets/12028a7b-4543-440a-8a62-6ab7a8a5baeb" />
+<img width="717" alt="스크린샷 2025-04-29 오후 5 35 52" src="https://github.com/user-attachments/assets/001c8d5f-fbf2-442f-b7f0-ff4d89dd35c0" />
 
-### ci/cd 파이프라인
+## ci/cd 파이프라인
+
+<img width="263" alt="스크린샷 2025-04-29 오후 5 33 35" src="https://github.com/user-attachments/assets/e3d90aff-c28d-4d1b-aa39-dcbfa0a177bb" />
+
+## 모니터링 파이프라인
+<img width="325" alt="스크린샷 2025-04-29 오후 5 35 36" src="https://github.com/user-attachments/assets/27ddec67-1b83-4275-9abc-6ca2e357ba32" />
 
 
 ## 🐳 Docker 도입 전략 설명서
