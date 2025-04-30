@@ -111,29 +111,8 @@ Workflow:
 
 ---
 
-## 시각화 다이어그램 요약
-
-```plaintext
-            ┌──────────────┐
-            │ LoadBalancer │
-            └─────┬────────┘
-                  │
-        ┌─────────▼──────────┐
-        │   FastAPI Gateway  │
-        └─────────┬──────────┘
-                  │
-        ┌─────────▼──────────── Kubernetes Cluster ─────────────┐
-        │  [module-1 pod]   [module-2 pod]   [module-3 pod]     │
-        │  [module-5 pod]   [postgres pod]   [vector DB pod]    │
-        │                   [module-4 pod - GPU]                │
-        └───────────────────────────────────────────────────────┘
-```
-![image](https://github.com/user-attachments/assets/2b5dfca6-2ca5-4bb8-9619-e343fbcf7898)
-  
----
  
 # 2. 모니터링 및 로깅 구성 방안
-
 ## 모니터링 주요 지표
 
 | 분류         | 지표                      | 설명 |
@@ -148,7 +127,6 @@ Workflow:
 
 
 ## 구성 툴 스택
-
 | 목적          | 도구                           | 설명 |
 |---------------|----------------------------------|------|
 | 메트릭 수집   | Prometheus                       | CPU, 메모리, 커스텀 메트릭 수집 |
@@ -178,14 +156,13 @@ Workflow:
 | Batch Server    | stderr 로그 수집 or Job 로그 export |
 | FastAPI 라우터  | custom middleware 로깅 추가 가능     |
 
-
 ## GPU 메트릭 수집 (DCGM)
 - NVIDIA 공식 [dcgm-exporter](https://github.com/NVIDIA/dcgm-exporter) 사용
 - 주요 지표:
   - `DCGM_FI_DEV_GPU_UTIL` (GPU 사용률)
   - `DCGM_FI_DEV_FB_USED` (메모리 사용량)
 
-## Grafana 대시보드 구성 예시
+## Grafana 대시보드 구성
 | 패널 이름             | 내용 |
 |------------------------|------|
 | Module 응답 시간      | 각 module별 95th/99th percentile 응답 시간 |
@@ -206,7 +183,6 @@ Workflow:
 
 
 ## GCP 도구 스택
-
 | 기능         | 도구                       | 설명 |
 |--------------|----------------------------|------|
 | 지표 수집    | **Cloud Monitoring**       | 시스템, 앱, 커스텀 메트릭 수집 |
@@ -217,40 +193,14 @@ Workflow:
 | 비동기 처리  | **Cloud Tasks / PubSub**   | 큐 기반 AI 리포트 분산 처리 |
 
 ## Helm 번들 추천
-
 - `kube-prometheus-stack` : Prometheus + Grafana
 - `dcgm-exporter` : GPU 상태 모니터링
 - `Fluent Bit` : 로그 수집 → Cloud Logging 연동
 - `OpenTelemetry Collector` : Trace, Metric, Log 통합 수집
 
-
-## 전체 구성 흐름 요약
-
-```plaintext
-+--------------------------+
-|      FastAPI Service     |
-+------------+-------------+
-             |
-             v
-+--------------------------+
-|  Prometheus / Exporters  | ← (metrics)
-+--------------------------+
-             |
-             v
-+-----------+-------------+
-|       Grafana           |
-|  (Cloud Monitoring Plugin) |
-+--------------------------+
-
-+--------------------------+
-|     Cloud Logging        | ← (Fluent Bit)
-|     Cloud Trace          | ← (OpenTelemetry)
-|     Error Reporting      |
-+--------------------------+
 ```
 
 ## 정리
-
 - GCP에서 제공하는 **Cloud Monitoring + Grafana** 조합은 AI API 시스템의 메트릭, 추론 시간, GPU 사용률 등을 효과적으로 분석 가능
 - GCP 기본 서비스 + Grafana 연동을 통해 **효율적 시각화 및 운영 체계 구축 가능**
 - GKE, Cloud Run 등 GCP 인프라 전반에 활용 가능
@@ -262,7 +212,6 @@ HTTP 요청의 응답 시간을 측정하기 위한 **Histogram** 메트릭
 - `http_request_duration_seconds_count`
 
 ### Grafana 패널 구성
-
 | 섹션               | 설명 |
 |--------------------|------|
 | 응답 지연 분석      | 평균, 95%, 99% 응답 시간 추이 |
