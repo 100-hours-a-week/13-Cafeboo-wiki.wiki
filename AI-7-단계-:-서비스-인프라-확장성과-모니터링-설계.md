@@ -1,5 +1,7 @@
-# 1. 확장성 적용 방안
+# 1. 확장성 적용 방안 
 서비스 사용량 증가 시 요청 부하를 감당하기 위한 **컨테이너화**, **오토스케일링**, **부하 분산** 외 기능 적용
+
+![ai아키텍쳐-Page-1 drawio (1)](https://github.com/user-attachments/assets/a53f9618-04aa-436b-9a70-c7afffb4788c)
 
 ##  1. 컨테이너화 (Containerization)
 - 각 모듈 및 API 서버는 Docker 컨테이너로 구성
