@@ -488,3 +488,24 @@ spec:
       targetPort: 8000
   type: ClusterIP
 ```
+
+## 7 비용산정
+
+| 환경      | 설명             | 머신 타입                   | 구성               | 용량       | 수량 | 비용 (월 기준) |
+|-----------|------------------|-----------------------------|--------------------|------------|------|----------------|
+| Shared    | OpenVPN          | e2-small                    | 0.5 vCPU / 2GB RAM | 10GB       | 1    | $8.43          |
+| Shared    | Monitoring        | e2-medium                   | 1 vCPU / 4GB RAM   | 10GB       | 1    | $14.97         |
+| Shared    | AI (GPU)          | n1-standard-4 + NVIDIA T4   | 4 vCPU / 15GB RAM  | 100GB      | 1    | $17.23         |
+| Shared    | Cloud NAT         | -                           | Egress 30GB        | -          | 1    | ~$3.60         |
+| Shared    | Static IP (VPN)   | -                           | -                  | -          | 1    | ~$3.00         |
+| Dev       | Chat, AI, BE      | e2-medium                   | 1 vCPU / 4GB RAM   | 50GB       | 3    | $53.55         |
+| Dev       | DB                | db-standard-1               | 1 vCPU / 3.75GB    | 100GB      | 1    | $35.43         |
+| Dev       | Cloud NAT         | -                           | Egress 30GB        | -          | 1    | ~$3.60         |
+| Dev       | HTTPS Load Balancer | -                         | 외부 노출 트래픽  | -          | 1    | ~$6.00         |
+| Prod      | Control Plane     | e2-medium                   | 1 vCPU / 4GB RAM   | 100GB      | 1    | $26.76         |
+| Prod      | Worker Node       | e2-standard-2               | 2 vCPU / 8GB RAM   | 100GB      | 3    | $106.78        |
+| Prod      | DB                | db-standard-1               | 2 vCPU / 7.5GB     | 100GB      | 2    | $123.55        |
+| Prod      | Cloud NAT         | -                           | Egress 50GB        | -          | 1    | ~$6.00         |
+| Prod      | HTTPS Load Balancer | -                         | 외부 노출 트래픽  | -          | 1    | ~$6.00         |
+
+**월 예상 비용: 약 $415.00**
