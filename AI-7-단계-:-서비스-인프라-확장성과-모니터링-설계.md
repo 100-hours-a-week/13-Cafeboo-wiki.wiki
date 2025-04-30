@@ -192,14 +192,6 @@ Workflow:
 | 성능 분석    | **Cloud Profiler**         | CPU/메모리 Hotspot 추적 |
 | 비동기 처리  | **Cloud Tasks / PubSub**   | 큐 기반 AI 리포트 분산 처리 |
 
-## Helm 번들 추천
-- `kube-prometheus-stack` : Prometheus + Grafana
-- `dcgm-exporter` : GPU 상태 모니터링
-- `Fluent Bit` : 로그 수집 → Cloud Logging 연동
-- `OpenTelemetry Collector` : Trace, Metric, Log 통합 수집
-
-```
-
 ## 정리
 - GCP에서 제공하는 **Cloud Monitoring + Grafana** 조합은 AI API 시스템의 메트릭, 추론 시간, GPU 사용률 등을 효과적으로 분석 가능
 - GCP 기본 서비스 + Grafana 연동을 통해 **효율적 시각화 및 운영 체계 구축 가능**
