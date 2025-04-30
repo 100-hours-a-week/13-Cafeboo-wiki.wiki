@@ -10,11 +10,11 @@
   WebSocket 기반 채팅 기능을 별도의 채팅 서버로 분리하여, 트래픽 분산 및 장애 격리성을 강화하고, 향후 기능 확장에 유연하게 대응할 수 있도록 구조를 개선했습니다.
 
 - **인프라 확장:**  
-  채팅 서버의 세션 관리 및 메시지 브로커 기능을 지원하기 위해 **Redis**와 **Kafka**를 추가 도입하였습니다.  
+  채팅 서버의 세션 관리 및 메시지 브로커 기능을 지원하기 위해 **Redis**를 추가 도입하였습니다.  
   이를 통해 실시간 메시징 성능과 확장성을 강화하였습니다.
 
 이로 인해 단일 백엔드 서버만 관리하던 구조에서,  
-백엔드 서버, AI 서버, 채팅 서버, Redis, Kafka 등 다양한 서버와 미들웨어를 통합적으로 관리할 필요성이 생겼습니다.
+백엔드 서버, AI 서버, 채팅 서버, Redis 등 다양한 서버와 미들웨어를 통합적으로 관리할 필요성이 생겼습니다.
 
 | 구분 | 2차 배포 전 | 3차 배포 후 |
 |:---|:---|:---|
@@ -22,7 +22,6 @@
 | AI 서버 | O | O |
 | 채팅 서버 | X | O |
 | Redis 서버 | X | O |
-| Kafka 서버 | X | O |
 
 **서버 수 증가**와 **서비스 간 의존성 확대**로 인해,  
 기존 수작업 운영 방식은 다음과 같은 문제를 야기할 수 있었습니다:
@@ -101,13 +100,12 @@ Worker Node는 애플리케이션(Pod)이 실제로 배포되고 실행되는 �
 
 ## 3. 오케스트레이션 설계
 ### 3.1 오케스트레이션 다이어그램
-<img width="623" alt="image" src="https://github.com/user-attachments/assets/8bc9811a-0a34-4c8d-84b4-b240f6fb6015" />
-
+<img width="735" alt="image" src="https://github.com/user-attachments/assets/cecb50ca-291b-46f4-abc7-70cb1e67c171" />
 
 - 외부 요청은 HTTPS Load Balancer → Ingress → Chat/Web로 전달
 - 내부 통신은 ClusterIP 기반 서비스 간 도메인 이름으로 연결 (CoreDNS + kube-proxy)
 - ArgoCD는 GitOps 방식으로 배포 선언을 감지하고 클러스터 상태를 동기화함
-- Kafka, Redis는 StatefulSet으로 구성되어 안정적인 상태 유지가 가능하며, Chat 서버와 연동
+- Redis는 StatefulSet으로 구성되어 안정적인 상태 유지가 가능하며, Chat 서버와 연동
 
 ### 3.2 서비스 배포 단위
 
@@ -117,7 +115,7 @@ Worker Node는 애플리케이션(Pod)이 실제로 배포되고 실행되는 �
 | **BE**        | Deployment + Service + Ingress + HPA | O          | AI                               | CPU 기반 HPA     |
 | **AI**        | Deployment + Service + HPA          | X          | X        | CPU 기반 HPA     |
 | **Redis**     | StatefulSet + Service               | X          | Chat에서 Pub/Sub, 캐시로 사용   | 수동 스케일, 고정 replica |
-| **Kafka**     | StatefulSet + Service               | X          | Chat에서 메시지 발행 | 수동 스케일, 고정 replica |
+
 
 
 ### 3.3 롤링 업데이트 전략
@@ -430,71 +428,10 @@ spec:
       port: 6379
   clusterIP: None  # Headless Service for StatefulSet
 ```
-#### 6.6 Kafka
 
-#### 6.6.1 StatefulSet
+#### 6.6 AI
 
-```yaml
-apiVersion: apps/v1
-kind: StatefulSet
-metadata:
-  name: kafka
-spec:
-  serviceName: "kafka"
-  replicas: 1
-  selector:
-    matchLabels:
-      app: kafka
-  template:
-    metadata:
-      labels:
-        app: kafka
-    spec:
-      containers:
-      - name: kafka
-        image: bitnami/kafka:latest
-        ports:
-        - containerPort: 9092
-        - containerPort: 9093 # 내부 통신용 (Controller 통신용 포트)
-        env:
-        - name: KAFKA_CFG_NODE_ID
-          value: "0"   # 브로커 ID
-        - name: KAFKA_CFG_PROCESS_ROLES
-          value: "broker,controller"
-        - name: KAFKA_CFG_CONTROLLER_QUORUM_VOTERS
-          value: "0@kafka-0.kafka:9093" # NodeID@호스트명:포트
-        - name: KAFKA_CFG_LISTENERS
-          value: "PLAINTEXT://:9092,CONTROLLER://:9093"
-        - name: KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP
-          value: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
-        - name: KAFKA_CFG_CONTROLLER_LISTENER_NAMES
-          value: "CONTROLLER"
-        - name: ALLOW_PLAINTEXT_LISTENER
-          value: "yes"
-```
-#### 6.6.2 Service
-
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: kafka
-spec:
-  selector:
-    app: kafka
-  ports:
-    - protocol: TCP
-      port: 9092
-      targetPort: 9092
-    - protocol: TCP
-      port: 9093
-      targetPort: 9093
-  clusterIP: None
-```
-
-#### 6.7 AI
-
-#### 6.7.1 Deployment
+#### 6.6.1 Deployment
 
 ```yaml
 apiVersion: apps/v1
@@ -535,7 +472,7 @@ spec:
           periodSeconds: 20
       restartPolicy: Always
 ```
-#### 6.7.2 Service
+#### 6.6.2 Service
 
 ```yaml
 apiVersion: v1
