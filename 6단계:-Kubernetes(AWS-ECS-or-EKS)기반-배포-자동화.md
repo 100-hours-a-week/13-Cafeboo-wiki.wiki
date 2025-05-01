@@ -1,6 +1,17 @@
 ## 🧱 아키텍처 설계
+
+<img width="650" alt="스크린샷 2025-05-01 오후 5 46 53" src="https://github.com/user-attachments/assets/cd6cec7e-b220-4f48-9532-366032654851" />
+
 ## ci/cd 파이프라인
+
+<img width="251" alt="스크린샷 2025-05-01 오후 5 47 01" src="https://github.com/user-attachments/assets/299e6983-5283-4325-9e99-242095f88ed4" />
+
 ## 모니터링 파이프라인
+
+<img width="189" alt="스크린샷 2025-05-01 오후 5 47 09" src="https://github.com/user-attachments/assets/58d0a5df-234c-4fe1-9608-1e974ced830f" />
+
+## 인프라 흐름도
+
 
 ## 1. Kubernetes 도입 필요성 결정
 
