@@ -82,22 +82,12 @@ Virtual Thread를 활용하여 고동시성 구조를 구성할 계획이라면 
     - **객체 생성 및 관리의 자동화**
         
         Spring Boot는 생성자 주입(Dependency Injection) 방식을 기반으로, 객체 생성과 관리를 프레임워크가 자동으로 처리해주기 때문에, 개발자는 오직 인터페이스 설계와 비즈니스 로직 구현에 집중할 수 있습니다.
-        
-    - **구조와 설정의 일관성**
-        
-        Spring Boot는 프로젝트 전반에 걸쳐 일관된 설정 방식과 구조를 제공합니다.
-        
-        반면, 타 프레임워크에서는 다음과 같은 비효율이 발생할 수 있습니다.
-        
-        - 원하는 라이브러리를 수동으로 설치해야 하는 번거로움
-        - 동일한 기능을 제공하는 라이브러리가 여러 개 존재하고, 각 라이브러리마다 사용법이 다름
-        - 초기 설정의 비일관성으로 인해 개발 초기 단계에서 시간 소모와 시행착오가 발생할 수 있음
+   
 - **초기 의존성 목록**  
         - **Spring Web**: REST API 서버 개발  
         - **Spring Data JPA**: 데이터베이스 ORM 연동  
         - **Spring Security**: 인증 및 인가 처리  
-        - **OAuth2 Client**: 소셜 로그인(OAuth 2.0 인증) 기능 구현  
-        - **PostgreSQL Driver**: PostgreSQL 데이터베이스 연결  
+        - **MySQL Driver**: MySQL 데이터베이스 연결  
         - **Spring Data Redis (Access + Driver)**: 세션 관리, 캐싱, 메시지 큐 등을 위한 Redis 사용  
         - **Spring Boot DevTools**: 개발 편의성을 위한 핫 리로드(Hot Reload) 지원  
         - **Lombok**: 반복되는 코드(예: getter/setter, 생성자 등) 자동 생성으로 코드 간결화  
