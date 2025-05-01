@@ -7,7 +7,9 @@
 <img width="263" alt="스크린샷 2025-04-29 오후 5 33 35" src="https://github.com/user-attachments/assets/e3d90aff-c28d-4d1b-aa39-dcbfa0a177bb" />
 
 ## 모니터링 파이프라인
-<img width="325" alt="스크린샷 2025-04-29 오후 5 35 36" src="https://github.com/user-attachments/assets/27ddec67-1b83-4275-9abc-6ca2e357ba32" />
+
+<img width="304" alt="스크린샷 2025-05-01 오후 2 59 02" src="https://github.com/user-attachments/assets/84496d52-6ee7-49e4-87f6-be52be72152f" />
+
 
 
 ## 🐳 Docker 도입 전략 설명서
