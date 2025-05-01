@@ -51,7 +51,7 @@ Virtual Thread를 활용하여 고동시성 구조를 구성할 계획이라면 
     | 주의 사항 | 설명 |
     | --- | --- |
     | 1. CPU 바운드 작업 주의 | Virtual Thread는 I/O 대기 작업에 최적화된 기술입니다. 무거운 CPU 계산 작업(예: 대규모 암호화, 이미지 변환 등)에는 효과가 없습니다. 이런 작업은 별도 ThreadPool로 분리하는 것이 좋습니다. |
-    | 2. Blocking API 사용 문제 없음 | 기존 JDBC, RestTemplate, 파일 I/O처럼 블로킹 API를 그대로 사용해도 Virtual Thread는 필요할 때만 OS 스레드를 점유합니다. 다만, 장기 블로킹(I/O 딜레이 수초 이상)은 최소화하는 게 좋습니다. |
+    | 2. Blocking API 사용 | JDBC, RestTemplate, 파일 I/O처럼 기존 블로킹 API도 버추얼 스레드에서 사용할 수 있지만, 호출 시점에는 실제 플랫폼 스레드를 점유하게 됩니다. 이 점유 시간이 긴 장기 블로킹 작업은 버추얼 스레드의 성능 이점이 사라집니다. |
     | 3. DB 커넥션 풀 설정 주의 | 동시 요청 수가 수십만 개가 되어도 DB 커넥션 풀 크기는 그대로 제한적입니다. (보통 50~200개). 커넥션 풀 부족으로 인해 오히려 병목이 생길 수 있으니, 커넥션 풀 크기를 적절히 설정하고 모니터링해야 합니다. |
     | 4. 서버 커넥터 설정 변경 | Tomcat/Undertow 같은 서버를 사용할 경우, 기본 Executor를 Virtual Thread 기반으로 바꿔야 진짜 효과를 볼 수 있습니다. (application.yml 설정 필요) |
     | 5. Third-Party 라이브러리 호환성 | 오래된 라이브러리 중 일부는 Virtual Thread와 100% 호환되지 않을 수 있습니다. (특히 커스텀 쓰레드 사용 라이브러리) — 사전에 검증 필요. |
@@ -133,7 +133,7 @@ Virtual Thread를 활용하여 고동시성 구조를 구성할 계획이라면 
         
     - **개발자 친화적인 생태계와 툴 지원**
         
-        MySQL은 phpMyAdmin, MySQL Workbench, DBeaver 등 다양한 **GUI 툴과 ORM(MyBatis, JPA 등) 지원이 우수**하여 개발 생산성 측면에서도 유리합니다.
+        MySQL은 DataGrip, MySQL Workbench, DBeaver 등 다양한 **GUI 툴과 ORM(MyBatis, JPA 등) 지원이 우수**하여 개발 생산성 측면에서도 유리합니다.
 
 ## Redis (Key-Value Store & 캐시)
 
