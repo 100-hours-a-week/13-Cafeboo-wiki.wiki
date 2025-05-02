@@ -15,75 +15,108 @@
 
 ## 1. Kubernetes 도입 필요성 결정
 
-❓ 왜 Kubeadm만으로는 부족한가?
+### 왜 Kubeadm만으로는 부족한가?
+
 Kubeadm은 단일 클러스터 설치에 유용하지만, 관리형 서비스(EKS/GKE) 수준의 자동 스케일링, 로깅/모니터링 통합, 보안 정책, 멀티 계정 간 연동 등을 수동으로 구성해야 하므로 운영 복잡도가 급증합니다.
 
-✅ Kubernetes 도입의 핵심 필요성
-마이크로서비스 확장: 다이어그램상 최소 10개 이상의 마이크로서비스(ECS/EKS 기반) 운영 중. 서비스 간 독립적 배포 및 장애 격리 필요.
+### Kubernetes 도입의 핵심 필요성
+- 마이크로서비스 확장: 다이어그램상 최소 10개 이상의 마이크로서비스(ECS/EKS 기반) 운영 중. 서비스 간 독립적 배포 및 장애 격리 필요.
 
-배포 전략 고도화: ArgoCD + Helm 기반 GitOps, Canary/Rolling 배포 전략을 도입하려면 Deployment-level 제어가 가능한 Kubernetes가 적합.
+- 배포 전략 고도화: ArgoCD + Helm 기반 GitOps, Canary/Rolling 배포 전략을 도입하려면 Deployment-level 제어가 가능한 Kubernetes가 적합.
 
-환경 분리/통합 관리: dev/stage/prod 환경을 각각 별도 AWS 계정/클러스터로 관리하고 있음 → Namespace 및 RBAC 기반 격리 필요.
+- 환경 분리/통합 관리: dev/stage/prod 환경을 각각 별도 AWS 계정/클러스터로 관리하고 있음 → Namespace 및 RBAC 기반 격리 필요.
 
-CI/CD 및 IaC 통합: GitHub Actions + ArgoCD + Terraform 등 DevOps 구성요소와 통합이 자연스럽고 효율적임.
+- CI/CD 및 IaC 통합: GitHub Actions + ArgoCD + Terraform 등 DevOps 구성요소와 통합이 자연스럽고 효율적임.
 
-2. Kubernetes 배포 아키텍처 설계
+## 2. Kubernetes 배포 아키텍처 설계
 
-2.1 클러스터 구성
+### 2.1 클러스터 구성
 
-2.2 네임스페이스 전략
+### 2.2 네임스페이스 전략
 
-2.3 리소스 종류
+### 2.3 리소스 종류
 
-2.4 서비스 디스커버리 및 로드밸런싱
+### 2.4 서비스 디스커버리 및 로드밸런싱
 
-2.5 스토리지
+### 2.5 스토리지
 
-2.6 배포 전략
+### 2.6 배포 전략
 
+#### 2.6.1 환경 구성 요약
 
-단계 | 전략 | 도구
+AWS Account(dev): 개발 환경
+
+AWS Account(stage): 사전 검증 환경 (staging)
+
+AWS Account(prod): 운영 환경 (production)
+
+AWS Account(monitor): 관측계 계정 (Prometheus, Grafana 등)
+
+GCP: AI(GPU), ChromaDB 등 일부 연산용 처리
+
+#### 2.6.2 배포 전략 상세
+
+| 환경 | 목적 | 전략/특징 |
+|------|------|------------|
+| **dev** | 기능 개발 및 테스트 | 수시 배포 | 
+| **stage** | 운영 전 검증 | Rolling Update 배포 | 
+| **prod** | 운영 서비스 | Blue/Green 배포 | 
+| **monitor** | 실시간 모니터링 | 로그/메트릭 수집 및 알림 |
+
+- 전략 비교
+
+항목 | Blue/Green 배포 | Rolling Update
 -- | -- | --
-dev | Rolling | GitHub Actions + ArgoCD
-stage | Canary or Blue-Green | ArgoCD + Helm (Argo Rollouts optional)
-prod | Rolling with Auto-Rollback | ArgoCD + Slack 알림
-공통 | Hook-based pre/post 작업 | Helm, Init Container 등
+방식 | 새 버전(그린)을 병렬로 배포 → 트래픽 전환 | 기존 인스턴스를 점진적으로 교체
+무중단 배포 | O (트래픽 전환으로 가능) | O (단계적 교체로 가능)
+배포 속도 | 빠름 (한 번에 전환) | 느림 (순차적 교체)
+롤백 속도 | 빠름 (트래픽 다시 전환) | 느림 (인스턴스 재배포 필요)
+자원 소모 | 높음 (기존 + 신규 인프라 동시에 필요) | 적음 (기존 자원 재활용)
+리스크 분산 | 낮음 (버전 간 명확 구분) | 높음 (혼합 상태 존재)
+적합 상황 | 트래픽 많고 오류 감지 즉시 롤백이 중요한 경우 | 자원이 제한되거나 변경이 적은 경우
 
 
-배포 실패 대응 (자동 롤백 + 알림)
-ArgoCD가 자동으로 Health 상태를 감지하여 Sync Fail 시 롤백
+### 2.7 롤백 전략
 
-AlertManager + Slack 연동으로 실시간 알림 수신
-
-GitHub Actions에서도 배포 후 슬랙 알림 전송
+## 3. 로깅 및 모니터링 설계
 
 
-
-3. 로깅 및 모니터링 설계
-
-4. ??
-
-스크립트 예시
-예상 비용
-기술 명세표
-
-
-항목 | Prometheus | Jaeger
--- | -- | --
-다루는 데이터 | 메트릭 (시계열 숫자) | 트레이스 (요청의 흐름)
-데이터 예시 | CPU 사용률, 파드 상태, HTTP 요청 수 | A 요청이 백엔드 → AI → DB 순으로 1.5초 걸림
-목적 | 시스템 리소스/상태 모니터링 | 요청 단위 병목 추적
-시각화 도구 | Grafana | Jaeger UI or Grafana Tracing 패널
-수집 방식 | pull 방식 (exporter에서 metric 수집) | push 방식 (애플리케이션에서 trace 전송)
-예시 질문 | "지금 서버 CPU가 90% 넘었어?" | "이 API 요청이 왜 느리지?"
-
-
+### 3.1 모니터링 구성 요소 정리
 
 요소 | 도구 | 설명
 -- | -- | --
-쿠버네티스 리소스 | Prometheus | 파드, 컨테이너, 네임스페이스 리소스 등
-AWS 자원 (EC2, RDS 등) | CloudWatch | 인프라 상태, 네트워크, 로드밸런서 등
-로그 | Loki + FluentBit / CloudWatch Logs | 선택적 로그 집계
-알림 | AlertManager / CloudWatch Alarm | 메트릭 기반 경보
-시각화 | Grafana (CloudWatch 플러그인 사용) | 둘 다 조회 가능
+쿠버네티스 리소스 | Prometheus | 파드, 컨테이너, 네임스페이스 리소스, 메트릭 수집
+AWS 자원 (EC2, RDS 등) | CloudWatch | 인프라 상태, 네트워크, 로드밸런서 등 모니터링
+로그 | 🔹 Loki + FluentBit🔹 CloudWatch Logs | 어플리케이션/시스템 로그 집계 (선택적으로 구성)
+분산 트레이싱 | Jaeger | 요청 흐름 추적 및 트랜잭션 성능 분석
+알림 | 🔹 AlertManager🔹 CloudWatch Alarm | Prometheus/CloudWatch 기반 경보 전송
+시각화 | Grafana | Prometheus, Loki, Jaeger, CloudWatch 등 시각화 가능
+
+
+### 3.2 모니터링 도구별 선택 이유
+
+도구 | 선택 이유
+-- | --
+Prometheus | - Kubernetes 네이티브 메트릭 수집 도구로, Pod, Node, Namespace 단위 리소스 모니터링에 최적화됨- Pull 방식으로 메트릭 수집 → 안정적이고 유연한 수집 방식- 다양한 Exporter 지원 (node, kube-state, custom 등)
+CloudWatch | - AWS 리소스(EC2, RDS, ALB 등)의 상태, 사용량, 네트워크 트래픽 등을 모니터링하기 위한 AWS 기본 도구- 자동화된 지표 수집, 알람 설정, 로그 수집 기능이 내장되어 있음- AWS 서비스 간 통합이 뛰어나고 운영비용 예측이 쉬움
+Loki + FluentBit | - 경량 로그 수집기(FluentBit)를 통해 Loki로 로그 전송 가능- 구조화되지 않은 로그도 키워드 기반으로 검색 가능- Prometheus처럼 라벨 기반의 로그 조회 가능 (시계열 로그 분석에 유리)- Grafana와의 통합으로 통합 모니터링 대시보드 구성 가능
+CloudWatch Logs | - AWS에서 실행되는 애플리케이션의 로그를 서버리스로 저장 및 조회 가능- IAM, Lambda 등과 통합되어 AWS 환경에서 운영 시 자연스러운 선택지
+Jaeger | - 분산 시스템의 트랜잭션 흐름을 시각적으로 추적 가능- 서비스 간 호출 시간, 지연 구간 파악에 유리- 마이크로서비스 아키텍처의 성능 병목 분석에 최적화
+AlertManager | - Prometheus와 함께 사용되는 경고 시스템- 다양한 알림 채널(Slack, Email 등)과 연동 가능- 경보 규칙을 코드 기반으로 선언적 관리 가능
+CloudWatch Alarm | - CloudWatch 메트릭 기반 알람 설정 가능- EC2, RDS 등의 상태 이상 감지 및 자동화 대응(예: Auto Scaling) 가능
+Grafana | - Prometheus, Loki, CloudWatch, Jaeger 등 다양한 소스 시각화 지원- 커스터마이징 가능한 대시보드 제공- 통합된 모니터링 환경 구성에 가장 많이 사용되는 시각화 툴
+GrafanaLoki | - Loki와 전용 통합을 통해 로그 시각화에 최적화됨- 라벨 기반 필터링으로 대규모 로그에서 빠르게 특정 패턴 검색 가능- Kibana에 비해 가벼우며 Prometheus와 통합된 경험 제공
+
+
+## 4. ??
+
+## 스크립트 예시
+## 예상 비용
+## 기술 명세표
+
+
+
+
+
+
 
