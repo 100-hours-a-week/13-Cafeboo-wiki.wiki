@@ -29,11 +29,21 @@ Kubeadm은 단일 클러스터 설치에 유용하지만, 관리형 서비스(EK
 
 - CI/CD 및 IaC 통합: GitHub Actions + ArgoCD + Terraform 등 DevOps 구성요소와 통합이 자연스럽고 효율적임.
 
-## 2. Kubernetes 배포 아키텍처 설계
+## 2. 인프라 아키텍처 설계
 
-### 2.1 클러스터 구성
+### 2.1 클라우드별 계정 및 환경
 
-### 2.2 네임스페이스 전략
+
+계정/플랫폼 | 환경 목적 | 주요 구성 요소
+-- | -- | --
+AWS Shared | 공통 인프라 (관측 및 보안) | Prometheus, Grafana, Loki, OpenVPN, S3, ACM, WAF
+AWS Dev | 개발 환경 | Docker 기반 서비스(Chat, BE, AI), ALB, 단일 DB
+AWS Stage | 검증 환경 | EKS
+AWS Prod | 운영 환경 | EKS
+GCP | AI 분석 및 벡터DB | AI 서비스(GPU), chromaDB (Docker 기반)
+
+
+### 2.2 클러스터 구성
 
 ### 2.3 리소스 종류
 
