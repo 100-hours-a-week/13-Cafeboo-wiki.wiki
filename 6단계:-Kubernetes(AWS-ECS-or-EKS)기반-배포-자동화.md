@@ -1,16 +1,17 @@
 ## 🧱 아키텍처 설계
 
-<img width="650" alt="스크린샷 2025-05-01 오후 5 46 53" src="https://github.com/user-attachments/assets/cd6cec7e-b220-4f48-9532-366032654851" />
+<img width="805" alt="스크린샷 2025-05-02 오후 12 41 52" src="https://github.com/user-attachments/assets/93857509-a022-4d9b-84a1-25a8115329de" />
 
 ## ci/cd 파이프라인
 
 <img width="251" alt="스크린샷 2025-05-01 오후 5 47 01" src="https://github.com/user-attachments/assets/299e6983-5283-4325-9e99-242095f88ed4" />
 
 ## 모니터링 파이프라인
+<img width="454" alt="스크린샷 2025-05-02 오후 12 42 45" src="https://github.com/user-attachments/assets/bee04279-74e4-4cf5-bcac-a2339e6fa3f1" />
 
-<img width="189" alt="스크린샷 2025-05-01 오후 5 47 09" src="https://github.com/user-attachments/assets/58d0a5df-234c-4fe1-9608-1e974ced830f" />
 
 ## 인프라 흐름도
+<img width="461" alt="스크린샷 2025-05-02 오후 12 42 52" src="https://github.com/user-attachments/assets/360cdd9c-f3ef-4b01-b6b6-39dc707f5268" />
 
 
 ## 1. Kubernetes 도입 필요성 결정
@@ -50,8 +51,6 @@ AWS Account(stage): 사전 검증 환경 (staging)
 
 AWS Account(prod): 운영 환경 (production)
 
-AWS Account(monitor): 관측계 계정 (Prometheus, Grafana 등)
-
 GCP: AI(GPU), ChromaDB 등 일부 연산용 처리
 
 #### 2.6.2 배포 전략 상세
@@ -61,9 +60,8 @@ GCP: AI(GPU), ChromaDB 등 일부 연산용 처리
 | **dev** | 기능 개발 및 테스트 | 수시 배포 | 
 | **stage** | 운영 전 검증 | Rolling Update 배포 | 
 | **prod** | 운영 서비스 | Blue/Green 배포 | 
-| **monitor** | 실시간 모니터링 | 로그/메트릭 수집 및 알림 |
 
-- 전략 비교
+#### 2.6.3 전략 비교
 
 항목 | Blue/Green 배포 | Rolling Update
 -- | -- | --
@@ -105,7 +103,15 @@ Jaeger | - 분산 시스템의 트랜잭션 흐름을 시각적으로 추적 가
 AlertManager | - Prometheus와 함께 사용되는 경고 시스템- 다양한 알림 채널(Slack, Email 등)과 연동 가능- 경보 규칙을 코드 기반으로 선언적 관리 가능
 CloudWatch Alarm | - CloudWatch 메트릭 기반 알람 설정 가능- EC2, RDS 등의 상태 이상 감지 및 자동화 대응(예: Auto Scaling) 가능
 Grafana | - Prometheus, Loki, CloudWatch, Jaeger 등 다양한 소스 시각화 지원- 커스터마이징 가능한 대시보드 제공- 통합된 모니터링 환경 구성에 가장 많이 사용되는 시각화 툴
-GrafanaLoki | - Loki와 전용 통합을 통해 로그 시각화에 최적화됨- 라벨 기반 필터링으로 대규모 로그에서 빠르게 특정 패턴 검색 가능- Kibana에 비해 가벼우며 Prometheus와 통합된 경험 제공
+
+### 3.3 기타사항
+
+질문 | 답변
+-- | --
+Prometheus를 Shared에만 두면 안 되는 이유는? | Pull 방식이라 EKS 내 Pod에 접근 불가
+해결 방법은? | 각 클러스터 내부에 Prometheus 설치 후, Federation으로 Shared에서 읽기
+구현 시 도구 | Helm + Prometheus chart, ServiceMonitor(CRD) 활용
+최종 구조 | 각 환경 → 로컬 Prometheus → Shared Prometheus (Federated) → Grafana
 
 
 ## 4. ??
