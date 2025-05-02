@@ -1,10 +1,10 @@
 ## 🧱 아키텍처 설계
 
-<img width="805" alt="스크린샷 2025-05-02 오후 12 41 52" src="https://github.com/user-attachments/assets/93857509-a022-4d9b-84a1-25a8115329de" />
+<img width="602" alt="스크린샷 2025-05-02 오후 1 51 30" src="https://github.com/user-attachments/assets/6e6931c4-6aeb-4d4f-afa9-6b9182f9a463" />
 
 ## ci/cd 파이프라인
 
-<img width="251" alt="스크린샷 2025-05-01 오후 5 47 01" src="https://github.com/user-attachments/assets/299e6983-5283-4325-9e99-242095f88ed4" />
+<img width="234" alt="스크린샷 2025-05-02 오후 1 51 52" src="https://github.com/user-attachments/assets/594972d3-9a18-4d75-bf1c-1ea9c4f19dfa" />
 
 ## 모니터링 파이프라인
 <img width="454" alt="스크린샷 2025-05-02 오후 12 42 45" src="https://github.com/user-attachments/assets/bee04279-74e4-4cf5-bcac-a2339e6fa3f1" />
@@ -88,7 +88,6 @@ GCP: AI(GPU), ChromaDB 등 일부 연산용 처리
 
 ## 3. 로깅 및 모니터링 설계
 
-
 ### 3.1 모니터링 구성 요소 정리
 
 요소 | 도구 | 설명
@@ -123,12 +122,32 @@ Prometheus를 Shared에만 두면 안 되는 이유는? | Pull 방식이라 EKS 
 구현 시 도구 | Helm + Prometheus chart, ServiceMonitor(CRD) 활용
 최종 구조 | 각 환경 → 로컬 Prometheus → Shared Prometheus (Federated) → Grafana
 
-
-## 4. ??
-
 ## 스크립트 예시
+
+
 ## 예상 비용
-## 기술 명세표
+
+항목 | 구성 | 가정 조건
+-- | -- | --
+EKS 노드 | EC2 m5.large (2vCPU, 8GiB) | Stage/Prod 각각 3노드
+EC2 (Dev) | t3.medium (2vCPU, 4GiB) | 1대 상시
+RDS (MySQL) | db.m5.large + 1 Read Replica | Multi-AZ 적용
+S3 | 10GB 사용 | 요청 수 무시
+CloudFront | 5GB 전송 | 소량 콘텐츠
+Prometheus/Grafana | t3.medium + EBS 30GB | 1대 (Shared)
+GCP VM (GPU) | n1-standard-4 + T4 | 4시간/일 × 15일
+ChromaDB | t3.medium | 상시 실행
+트래픽 | 소규모 트래픽 (WAF, NAT 등 저비용 추정) |  
+총 기간 | 15일간 사용 |  
+
+구분 | 비용(USD)
+-- | --
+EC2 / EKS | $309
+RDS (MySQL) | $148
+S3 / CloudFront / NAT | $38
+GCP | $60
+예상 합계 (15일) | 💵 약 $555 ~ 600
+
 
 
 
