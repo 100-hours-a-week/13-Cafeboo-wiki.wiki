@@ -159,14 +159,13 @@
   "caffeine_left": 150,
   "target_residual_at_sleep": 50.0,
   "residual_at_sleep": 38.7,
-  "planned_caffeine_intake": 125,
   "gender": "M",
   "age": 27,
   "weight": 75.1,
   "height": 177,
   "is_smoker": 1,
-  "take_hormonal_contraceptive": 0,
-  "caffeine_sensitivity": 67
+  "take_hormonal_contraceptive": 0
+ 
   
 }
 ```
