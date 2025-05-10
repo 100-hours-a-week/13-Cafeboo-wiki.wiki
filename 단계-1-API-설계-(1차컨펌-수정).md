@@ -55,7 +55,6 @@
 ```json
 {
   "user_id": "peter123",
-  "model_hint": "ml",
   "gender": "M",
   "age": 27, 
   "height": 177,
