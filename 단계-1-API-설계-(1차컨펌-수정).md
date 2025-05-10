@@ -35,11 +35,10 @@
 
 ### 요청 파라미터
 
-#### Rule 기반 계산 시
+#### Rule 기반 계산 시 (MVP 적용 모델)
 ```json
 {
   "user_id": "peter123",
-  "model_hint": "rule",
   "gender": "M",
   "age": 27,
   "weight": 75.1,
@@ -49,6 +48,8 @@
   "caffeine_sensitivity": 67
 }
 ```
+* 25-05-10 update : "model_hint": "rule" 삭제
+
 
 #### ML 모델 사용 시
 ```json
@@ -70,10 +71,10 @@
   "sleep_quality": "bad"
 }
 ```
+* 25-05-10 update : "model_hint": "ml" 삭제
 
 ### 필수 파라미터
 - `user_id`: String
-- `model_hint`: String
 - `gender`: String
 - `age`: Number(Integer)
 - `weight`: Number(Float)
@@ -166,7 +167,6 @@
   "is_smoker": 1,
   "take_hormonal_contraceptive": 0
  
-  
 }
 ```
 
@@ -188,8 +188,9 @@
 - `take_hormonal_contraceptive`: Number(Integer)
 - `caffeine_sensitivity`: Number(Integer)
 - `target_residual_at_sleep`: Number(Float),
-- `residual_at_sleep`: Number(Float),
-- `planned_caffeine_intake`: Number(Integer)
+- `residual_at_sleep`: Number(Float)
+
+* 25-05-10 update : - `planned_caffeine_intake`: Number(Integer) 항목 삭제
 
 ### 응답
 
