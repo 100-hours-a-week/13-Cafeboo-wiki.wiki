@@ -317,18 +317,41 @@
 ### 요청 파라미터
 ```json
 {
-  "user_id": "peter123",
-  "period": "2025-04-01 ~ 04-07",
-  "avg_caffeine_per_day": 170,
-  "recommended_daily_limit": 300,
-  "percentage_of_limit": 57,
-  "highlight_day_high": "Wed",
-  "highlight_day_low": "Fri",
-  "first_coffee_avg": "09:20",
-  "last_coffee_avg": "16:45",
-  "late_night_caffeine_days": 4,
-  "over_100mg_before_sleep_days": 3
+  "callback_url": "https://example.com/callback",
+  "users": [
+    {
+      "user_id": "peter123",
+      "data": {
+        "period": "2025-04-01 ~ 04-07",
+        "avg_caffeine_per_day": 170,
+        "recommended_daily_limit": 300,
+        "percentage_of_limit": 57,
+        "highlight_day_high": "Wed",
+        "highlight_day_low": "Fri",
+        "first_coffee_avg": "09:20",
+        "last_coffee_avg": "16:45",
+        "late_night_caffeine_days": 4,
+        "over_100mg_before_sleep_days": 3
+      }
+    },
+    {
+      "user_id": "anna456",
+      "data": {
+        "period": "2025-04-01 ~ 04-07",
+        "avg_caffeine_per_day": 120,
+        "recommended_daily_limit": 250,
+        "percentage_of_limit": 48,
+        "highlight_day_high": "Tue",
+        "highlight_day_low": "Sun",
+        "first_coffee_avg": "10:00",
+        "last_coffee_avg": "15:30",
+        "late_night_caffeine_days": 2,
+        "over_100mg_before_sleep_days": 1
+      }
+    }
+  ]
 }
+
 ```
 
 ### 필수 파라미터
