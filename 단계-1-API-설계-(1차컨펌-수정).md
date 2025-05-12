@@ -372,11 +372,7 @@
 #### 200 OK
 ```json
 { "status": "success",  
-  "message": "리포트 생성을 완료했습니다.",
-  "data": {
-    "user_id": "peter123",
-    "report": "이번 주(4월 1일 ~ 4월 7일), 당신의 카페인 루틴은 안정적이고 균형 잡혀 있었어요..."
-  }
+  "message": "리포트 생성 요청을 성공적으로 받았습니다.",
 }
 ```
 
@@ -385,10 +381,6 @@
 {
   "status": "error",
   "message": "잘못된 요청입니다.",
-  "data": {
-    "code": "invalid_request",
-    "detail": "필수 파라미터 'percentage_of_limit'가 누락되었습니다."
-  }
 }
 ```
 
@@ -397,10 +389,6 @@
 {
   "status": "error",                            
   "message": "서버 내부 오류가 발생했습니다.", 
-  "data": {
-    "code": "resource_exhausted",
-    "detail": "컴퓨팅 리소스 부족으로 AI 추론을 완료할 수 없었습니다. 입력된 데이터의 양을 줄이거나 나중에 다시 시도해주세요."
-  }
 }
 ```
 
