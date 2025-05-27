@@ -2317,15 +2317,10 @@ STOMP
 
 - 목차:
     - [WebSocket Endpoint](#챌린지-생성)
-    - [챌린지 삭제](#챌린지-삭제)
-    - [챌린지 목록 조회](#챌린지-목록-조회)
-    - [챌린지 상세 조회](#챌린지-상세-조회)
-    - [챌린지 댓글 작성](#챌린지-댓글-작성)
-    - [챌린지 댓글 전체 조회](#챌린지-댓글-전체-조회)
-    - [챌린지 댓글 수정](#챌린지-댓글-수정)
-    - [챌린지 댓글 삭제](#챌린지-댓글-삭제)
-    - [챌린지 참여](#챌린지-참여)
-    - [챌린지 참여 취소](#챌린지-참여-취소)
+    - [STOMP `CONNECT` Frame](#STOMP-CONNECT-Frame)
+    - [STOMP `SUBSCRIBE` Frame](#STOMP-SUBSCRIBE-Frame)
+    - [STOMP `UNSUBSCRIBE` Frame](#STOMP-UNSUBSCRIBE-Frame)
+    - [STOMP SEND Frame (Client to Server)](#stomp-send-frame-클라이언트---서버)
 
 ---
 
@@ -2423,7 +2418,7 @@ STOMP
 
 ---
 
-#### **STOMP `SEND` Frame (클라이언트 -> 서버)**
+#### STOMP `SEND` Frame (클라이언트 -> 서버)
 
 - **목적:** 특정 Destination으로 메시지를 전송합니다.
 - **클라이언트가 전송:**
@@ -2455,7 +2450,7 @@ STOMP
         ```json
         {
             "senderId": "string",  // 발신자 ID 
-            "roomId": "string",    // 채팅방 ID (
+            "roomId": "string",    // 채팅방 ID 
             "message": "string",   // 메시지 내용
             "type": "string",      // 메시지 타입 (ENUM: ENTER, TALK, LEAVE, etc.)
             "timestamp": "string"    // 메시지 발송 시간 (Unix timestamp ms)
@@ -2478,6 +2473,37 @@ STOMP
 ---
 
 ### **함께 논의하고 싶은 내용 (Open Questions) (Optional)**
+
+#### 로깅
+
+- 연결/세션 관련 로깅
+    - **WebSocket 연결 수립:**
+        - `INFO` 사용자 ID, 세션 ID, 연결 시각, 클라이언트 IP 주소.
+        - 예: `[INFO] [WS_CONN] User 'user123' connected. Session ID: 'abcd-1234'. IP: '192.168.1.10'`
+    - **WebSocket 연결 해제:**
+        - `INFO` 사용자 ID, 세션 ID, 해제 시각, 해제 사유 (예: 정상 종료, 타임아웃, 네트워크 오류).
+        - 예: `[INFO] [WS_DCONN] User 'user123' disconnected. Session ID: 'abcd-1234'. Reason: 'Normal Closure'`
+    - **STOMP `CONNECT` / `DISCONNECT`:**
+        - `INFO` 사용자 ID, 세션 ID.
+        - 예: `[INFO] [STOMP_CON] User 'user123' STOMP CONNECTed. Session ID: 'abcd-1234'`
+    - **재연결 시도:**
+        - `WARN` 또는 `INFO` 사용자 ID, 세션 ID, 재연결 시도 횟수. 너무 빈번하면 문제.
+        - 예: `[WARN] [WS_RECONN] User 'user123' (Session ID: 'abcd-1234') attempting reconnect. Attempt #3`
+- 메시지 처리 관련 로깅
+    - **메시지 수신 (클라이언트 -> 서버):**
+        - `INFO` 발신자 ID, 대상 Destination, 메시지 ID (클라이언트에서 생성), 메시지 타입 (채팅, 입장/퇴장 등).
+        - **본문 내용은 `DEBUG` 레벨로 제한!** (민감 정보 및 불필요한 데이터 방지)
+        - 예: `[INFO] [MSG_RECV] Sender 'user123' to '/app/chatrooms/roomA'. Msg ID: 'client-msg-001'. Type: 'TALK'`
+    - **메시지 전송 (서버 -> 클라이언트):**
+        - `INFO` 대상 Destination, 메시지 ID (서버에서 생성), 수신자 ID (개인 메시지 경우).
+        - **본문 내용은 `DEBUG` 레벨로 제한!**
+        - 예: `[INFO] [MSG_SENT] Msg ID: 'server-msg-005' to '/topic/chatrooms/roomA'. Recipients: 5.`
+    - **STOMP `RECEIPT` 수신/전송:**
+        - `INFO` receipt ID, 관련 메시지 ID.
+        - 예: `[INFO] [STOMP_RCV] Receipt 'rcpt-001' received for msg 'client-msg-001'.`
+    - **메시지 저장 (데이터베이스):**
+        - `INFO` 메시지 ID, 저장 성공 여부, 소요 시간.
+        - 예: `[INFO] [DB_SAVE] Msg 'server-msg-005' successfully saved. Took 15ms.`
 
 ---
 
