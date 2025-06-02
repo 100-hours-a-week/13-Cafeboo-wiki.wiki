@@ -492,7 +492,7 @@ Rule기반일때
   "message": "음료 추천이 완료되었습니다.",
   "data": {
     "user_id": "peter123",
-    "recommend_coffee": [
+    "recommend_drink": [
       "스타벅스 : 디카페인 아메리카노",
       "일반 : 콜드브루 디카페인",
       "백다방 : 허브 라떼"
