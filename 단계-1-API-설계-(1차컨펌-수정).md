@@ -250,23 +250,20 @@
 ### 요청 파라미터
 ```json
 {
-  "text": "야 넌 진짜 못생겼어."
+  "user_input": "야 넌 진짜 못생겼어."
 }
 ```
 
 ### 필수 파라미터
 - `text`: String
+- 'is_toxic': Number(Integer)
 
 ### 응답
 
 #### 200 OK
 ```json
 { "status": "success",  
-  "message": "혐오표현 검열을 완료했습니다.",
-  "data": {
-    "is_toxic": true,
-    "label": "비하",
-    "score": 0.91
+  "is_toxic: 0
   }
 }
 ```
