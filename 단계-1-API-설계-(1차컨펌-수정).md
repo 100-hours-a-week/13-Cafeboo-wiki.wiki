@@ -264,7 +264,6 @@
 ```json
 { "status": "success",  
   "is_toxic: 0
-  }
 }
 ```
 
