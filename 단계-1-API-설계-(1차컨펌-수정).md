@@ -263,6 +263,7 @@
 #### 200 OK
 ```json
 { "status": "success",  
+  "message": "유해한 문장입니다.",
   "is_toxic: 0
 }
 ```
@@ -270,17 +271,12 @@
 #### 400 Bad Request
 ```json
 {
-  "detail": [
-    {
-      "type": "string_type",
-      "loc": [
-        "body",
-        "user_input"
-      ],
-      "msg": "Input should be a valid string",
-      "input": 1
-    }
-  ]
+  "status": "error",
+  "message": "잘못된 요청입니다.",
+  "data": {
+    "code": "invalid_request",
+    "detail": "Input should be a valid string"
+  }
 }
 ```
 
@@ -288,10 +284,10 @@
 ```json
 {
   "status": "error",
-  "message": "서버 내부 오류가 발생했습니다.",
+  "message": "서버 내부 오류가 발생했습니다",
   "data": {
-    "code": "memory_limit_exceeded",
-    "detail": "대량의 동시 요청으로 인해 서버 메모리가 부족합니다. 잠시 후 다시 시도해 주세요."
+    "code": "INTERNAL_SERVER_ERROR",
+    "detail": "local variable 'e' referenced before assignment"
   }
 }
 ```
