@@ -270,12 +270,17 @@
 #### 400 Bad Request
 ```json
 {
-  "status": "error",
-  "message": "잘못된 요청입니다.",
-  "data": {
-    "code": "invalid_request",
-    "detail": "필수 파라미터 'text'가 누락되었습니다."
-  }
+  "detail": [
+    {
+      "type": "string_type",
+      "loc": [
+        "body",
+        "user_input"
+      ],
+      "msg": "Input should be a valid string",
+      "input": 1
+    }
+  ]
 }
 ```
 
