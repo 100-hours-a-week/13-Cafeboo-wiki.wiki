@@ -1,5 +1,5 @@
 #  Release Note 
-## ☕  카페부 서비스 verison 2.0 Live 🧋
+## 카페부 서비스 verison 2.0 Live 🧋
 ### [https://cafeboo.com](https://cafeboo.com) <br>
 
 ### 메인기능 업데이트 : 커피챗
@@ -25,7 +25,7 @@ or 오른쪽 상단 햄버거 메뉴 안에 ‘커피챗’ 메뉴 클릭! <br>
 
 -----
 
-## ☕  카페부 서비스 verison 1.0 Live 🧋
+## 카페부 서비스 verison 1.0 Live 🧋
 ### [https://cafeboo.com](https://cafeboo.com) <br>
 
 ### 🥤 CafeBoo란?
