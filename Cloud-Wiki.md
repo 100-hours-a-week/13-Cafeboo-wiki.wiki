@@ -18,6 +18,11 @@
 - [6단계: Kubernetes(AWS ECS or EKS)기반 배포 자동화](https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/6%EB%8B%A8%EA%B3%84:-Kubernetes(AWS-ECS-or-EKS)%EA%B8%B0%EB%B0%98-%EB%B0%B0%ED%8F%AC-%EC%9E%90%EB%8F%99%ED%99%94)
 
 
+# 🛠️ 부하 테스트
+
+- [V1 부하테스트](https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/V1-%EB%B6%80%ED%95%98%ED%85%8C%EC%8A%A4%ED%8A%B8)
+- [V2 부하테스트](https://github.com/100-hours-a-week/13-Cafeboo-wiki/wiki/V2-%EB%B6%80%ED%95%98%ED%85%8C%EC%8A%A4%ED%8A%B8)
+
 ---
 
 ## 📐 01. 아키텍처 개요
@@ -26,13 +31,13 @@
 
 - 모놀리식 → 마이크로서비스 전환 고려
 - VPC, 서브넷, NAT, 인터넷 게이트웨이 구성
-- Bastion Host / Load Balancer / DB / Object Storage 등
+- OpenVPN / Load Balancer / DB / Object Storage 등
 
 ### 네트워크 구성
 
 - Public / Private Subnet 분리
 - 서브넷 간 라우팅 정책 정의
-- 보안 그룹 / NACL 구성
+- 보안 그룹 구성
 
 ### 서비스 흐름
 
@@ -50,7 +55,7 @@
 | 환경      | 목적         | 특징                     |
 |-----------|--------------|--------------------------|
 | Dev       | 개발용       | 자유로운 실험 가능       |
-| Staging   | 테스트       | 운영 환경과 유사         |
+| Staging   | 테스트       | 운영 환경과 동일         |
 | Prod      | 실제 서비스  | 고가용성, 보안 최우선    |
 
 ### 환경별 리소스 예시
@@ -89,7 +94,7 @@
 ### 배포 전략
 
 - **Staging**: 롤링 배포
-- **Production**: 블루그린 or 카나리
+- **Production**: 블루그린
 
 ---
 
@@ -145,9 +150,10 @@ terraform/
 
 | 목적        | 도구              |
 |-------------|-------------------|
-| Metrics     | Prometheus, CloudWatch |
-| Logs        | Loki, EFK stack   |
-| Tracing     | Tempo, Jaeger     |
+| Metrics     | Prometheus, NodeExporter |
+| Logs        | Loki |
+| Tracing     | Scouter     |
+| Visualization | Grafana |
 
 ### 알림 시스템
 
@@ -171,7 +177,7 @@ terraform/
 ### 네트워크 보안
 
 - 보안 그룹 제한
-- DB 접근은 Bastion Host 통해서만
+- DB 접근은 OpenVPN 통해서만
 
 ---
 
@@ -225,7 +231,6 @@ terraform/
 | GitHub Actions | 최신     | CI / 릴리스 자동화           |
 | Prometheus   | 2.x       | 모니터링 시스템               |
 | Grafana      | 9.x       | 시각화 대시보드               |
-| Trivy        | 최신      | 컨테이너 이미지 보안 스캔    |
 
 ## 📎 참고 링크
 
