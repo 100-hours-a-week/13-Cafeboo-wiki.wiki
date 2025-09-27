@@ -168,9 +168,9 @@ or 오른쪽 상단 햄버거 메뉴 안에 ‘커피챗’ 메뉴 클릭! <br>
 
 
 
-## 🧱 아키텍처 구조
+## 🧱 아키텍처 흐름
 
-> 📌 상세한 다이어그램은 추후 첨부 예정입니다.
+<img width="591" height="239" alt="image" src="https://github.com/user-attachments/assets/e8d1a68a-1bbe-4a1e-98a4-419c9275fc6e" />
 
 - 사용자는 **React 프론트엔드**를 통해 데이터 입력
 - 입력된 데이터는 **Spring Boot API 서버**로 전달
@@ -182,5 +182,6 @@ or 오른쪽 상단 햄버거 메뉴 안에 ‘커피챗’ 메뉴 클릭! <br>
 - **GitHub Actions**를 통한 자동화된 빌드 및 배포
 - **Prometheus**가 각 서비스의 메트릭을 수집하고, **Grafana**는 이를 시각화하여 성능 모니터링 대시보드를 제공합니다.
 
-
+## ☁️ 클라우드 아키텍처
+<img width="605" height="257" alt="image" src="https://github.com/user-attachments/assets/4b2f42ec-a76b-4ec1-8d4c-162c5f521727" />
 
